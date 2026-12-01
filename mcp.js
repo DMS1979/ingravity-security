@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ingravity Security MCP Server (v1.3.5 — Model Context Protocol 2025-06-18 + x402 v2 MCP Transport)
+ * Ingravity Security MCP Server (v1.3.7 — Model Context Protocol 2025-06-18 + x402 v2 MCP Transport)
  * ----------------------------------------------------------------------------
  * Self-contained, zero-dependency Node.js STDIO MCP Server implementation.
  *
@@ -30,7 +30,7 @@ const {
 } = require("./index.js");
 
 const SERVER_NAME = "ingravity-security";
-const SERVER_VERSION = "1.3.6";
+const SERVER_VERSION = "1.3.7";
 const DEFAULT_API_URL = (
   process.env.INGRAVITY_API_URL ||
   process.env.INGRAVITY_WORKER_URL ||
@@ -907,7 +907,7 @@ async function runCliCommand(argv, opts = {}) {
         "npx ingravity-security scan <0xTokenAddress> [chainId=8453]     # $0.04 Signal / $0.12 Full ERC-20 honeypot scan",
         "npx ingravity-security firewall <0xTo> [0xData=0x] [chainId]    # $0.10 USDC pre-sign calldata firewall",
         "npx ingravity-security audit <path/to/Contract.sol>             # $0.85 USDC 24-vector Solidity audit",
-        "npx ingravity-security pass [usdAmount=1]                       # $1/$5/$25 Prepaid M2M Pass (+15% bonus, <15ms)",
+        "npx ingravity-security pass [usdAmount=1]                       # $1/$5/$25 Prepaid M2M Pass (+15% bonus, zero-facilitator)",
         "npx ingravity-mcp                                               # Start MCP 2025-06-18 STDIO Server"
       ],
       autoPayEnv: "Set INGRAVITY_PRIVATE_KEY=0x... (or EVM_PRIVATE_KEY) with Base Mainnet USDC for 0-gas EIP-3009 auto-settlement."

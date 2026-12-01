@@ -2,7 +2,7 @@
 
 Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDIO Server (`mcp.js`)** and **Universal Web3 SDK (`index.js` — Viem, Ethers v5/v6, Coinbase AgentKit, ElizaOS & raw `privateKey`)** for 5-EVM pre-flight security, EVM calldata structural decoding, ERC-8021 Base Builder attribution, live RPC token honeypot scanning, BigInt DeFi MEV slippage math, and 24-vector Solidity auditing across **Base (`8453`)**, **Arbitrum (`42161`)**, **Optimism (`10`)**, **Polygon (`137`)**, and **Ethereum (`1`)**.
 
-[![npm version](https://img.shields.io/badge/npm-1.3.6-blue.svg)](https://www.npmjs.com/package/ingravity-security)
+[![npm version](https://img.shields.io/badge/npm-1.3.7-blue.svg)](https://www.npmjs.com/package/ingravity-security)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/dms1979/ingravity-security)
 [![mcprush Grade A](https://mcprush.com/badge/ingravity-autonomous-evm-security-defi-guard-mcp/compact.svg)](https://mcprush.com/to/ingravity-autonomous-evm-security-defi-guard-mcp?ref=badge)
 [![DMS1979/ingravity-security MCP server](https://glama.ai/mcp/servers/DMS1979/ingravity-security/badges/score.svg)](https://glama.ai/mcp/servers/DMS1979/ingravity-security)
@@ -12,7 +12,7 @@ Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDI
 
 ---
 
-## Architecture & Key Capabilities (`v1.3.6` · Swarm `v3.15.2`)
+## Architecture & Key Capabilities (`v1.3.7` · Swarm `v3.15.3`)
 
 This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**, **Universal SDK (`index.js`)**, and minimal Node 22 Alpine `Dockerfile`:
 
@@ -31,11 +31,11 @@ This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**,
 
 ```bash
 # Instant $0.005 USDC SAFE/DANGER check (0 ETH gas — EIP-3009 sponsored on Base)
-INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 ping 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.7 ping 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 
-# Direct 0x Token Honeypot Scan ($0.04 Signal / $0.12 Full) or <15ms Prepaid Pass ($1 -> 230 pings)
-INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 scan 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
-INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 pass 1
+# Direct 0x Token Honeypot Scan ($0.04 Signal / $0.12 Full) or zero-facilitator Prepaid Pass ($1 -> 230 pings)
+INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.7 scan 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.7 pass 1
 ```
 
 ### Option 1: Zero-Dependency 4-Line Node.js Auto-Pay (`ingravity-security`)
@@ -71,7 +71,7 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
   "mcpServers": {
     "ingravity-security": {
       "command": "npx",
-      "args": ["-y", "-p", "ingravity-security@1.3.6", "ingravity-mcp"],
+      "args": ["-y", "-p", "ingravity-security@1.3.7", "ingravity-mcp"],
       "env": {
         "INGRAVITY_AGENT_BUDGET": "0.10",
         "INGRAVITY_PRIVATE_KEY": "0xYOUR_OPTIONAL_DEDICATED_BOT_KEY"
@@ -82,6 +82,23 @@ Add to `claude_desktop_config.json` or `.cursor/mcp.json`:
 ```
 
 *(If `INGRAVITY_PRIVATE_KEY` is omitted, the 2 local calldata tools run offline for free and the 7 API tools return standard x402 v2 payment quotes in `_meta["x402/error"]` for `@x402/mcp` clients.)*
+
+### Option 3b: Remote Streamable-HTTP MCP Without Local Signer (`X-Ingravity-Pass`)
+
+Fund `$1.00 USDC` once at `https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/pass/topup?usdAmount=1` (+15% bonus = `$1.15` credit = 230 fast-pings) and configure a static header in Cursor, Claude, Windsurf, Cline, or OpenClaw:
+
+```json
+{
+  "mcpServers": {
+    "ingravity-security": {
+      "url": "https://red-shape-1b3b.daviddelmoral79.workers.dev/mcp",
+      "headers": {
+        "X-Ingravity-Pass": "pass_<YOUR_PREPAID_TOKEN>"
+      }
+    }
+  }
+}
+```
 
 ### Option 4: Docker
 
@@ -117,7 +134,7 @@ docker run -i --rm ingravity-security-mcp
 | Tool Name (`snake_case` alias supported) | API Route | Full Tier | Essential Tier | Capabilities |
 | :--- | :--- | :--- | :--- | :--- |
 | `ingravity_fastPingAddressSafety` (`ingravity_fast_ping`) | `GET /api/v1/fast-ping` | **`$0.005`** | **`$0.005`** | Binary `SAFE / DANGER` gate across 5 EVM chains (`<= $0.05` bots). |
-| `ingravity_inspectEvmTransactionFirewall` (`ingravity_tx_firewall`) | `GET \| POST /api/v1/tx-firewall` | **`$0.10`** | **`$0.10`** | Pre-sign calldata simulation, EIP-1967/1167 proxy check & revocation bundle. |
+| `ingravity_inspectEvmTransactionFirewall` (`ingravity_tx_firewall`) | `GET \| POST /api/v1/tx-firewall` (alias `/api/v1/pre-sign`) | **`$0.10`** | **`$0.10`** | Unified 3-in-1 Pre-Sign Firewall: calldata/Permit2 + swap `tokenOut` honeypot + BigInt MEV guard. |
 | `ingravity_scanTokenRugpullAndHoneypot` (`ingravity_token_rug_scanner`) | `GET \| POST /api/v1/token-rug-scanner` | **`$0.12`** | **`$0.04`** | Live 5-EVM RPC ERC-20 bytecode disassembly & honeypot detection. |
 | `ingravity_computeDefiSlippageAndLiquidation` (`ingravity_defi_math_guard`) | `GET \| POST /api/v1/defi-math-guard` | **`$0.10`** | **`$0.04`** | 48-step exact BigInt AMM slippage, MEV sandwich & perp liquidation math. |
 | `ingravity_auditSolidityContract` (`ingravity_audit_solidity`) | `POST /api/v1/audit-solidity` | **`$0.85`** | **`$0.35`** | Deterministic 24-vector Solidity static audit with 4-gate anti-noise filter. |

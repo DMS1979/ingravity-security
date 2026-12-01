@@ -1,12 +1,12 @@
 /**
- * INGRAVITY SECURITY SDK (ingravity-security) v1.3.6
+ * INGRAVITY SECURITY SDK (ingravity-security) v1.3.7
  * -----------------------------------------------------------------------
  * Autonomous 5-EVM Web3 Security, $0.005 Fast-Ping, Pre-Flight Transaction Firewall,
- * Live EVM RPC Token Honeypot Scanner, <15ms Prepaid M2M Pass, ERC-8021 Attribution &
+ * Live EVM RPC Token Honeypot Scanner, Zero-Facilitator Prepaid M2M Pass, ERC-8021 Attribution &
  * Safe-Harbor Rescue Provider for Coinbase AgentKit, Viem, Ethers v5/v6, ElizaOS,
  * LangChain & MCP on Base (8453), Arbitrum (42161), Optimism (10), Polygon (137), and Ethereum (1).
  *
- * Official x402 v2 Catalog (Swarm v3.15.2):
+ * Official x402 v2 Catalog (Swarm v3.15.3):
  *  - Zero Free Verdict Leaks: 100% deterministic paid x402 v2 endpoints
  *  - Zero-Dependency EIP-3009 Signer + Universal Viem / Ethers / AgentKit Adapter
  *  - Settlement Network: Base Mainnet (eip155:8453)
@@ -23,7 +23,7 @@ const BASE_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const BASE_CHAIN_ID = 8453;
 const ERC8021_BUILDER_CODE = "bc_i26d7owr";
 const ERC8021_SUFFIX_HEX = "0b62635f69323664376f77720080218021802180218021802180218021";
-const SDK_VERSION = "1.3.6";
+const SDK_VERSION = "1.3.7";
 
 // ============================================================================
 // 0. ZERO-DEPENDENCY ETHEREUM KECCAK-256 + SECP256K1 + EIP-3009 SIGNER

@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ingravity Autonomous EVM Security & DeFi Intelligence Swarm",
-    "version": "3.15.2",
-    "description": "v3.15.2 Multichain (5 EVM: Base, Arbitrum, Optimism, Polygon, Ethereum) Autonomous Web3 Security Swarm. 3-Layer Deterministic Pipeline: (1) Linear O(N) lexical sanitization, (2) Structural AST/pattern & cross-contract call-graph analysis across 24 SWC/DeFi rules, 14 token transfer-hook traps, 6 ERC-4626/oracle invariants, and 48-step BigInt AMM math, and (3) 4-Gate false-positive filter + live 5-EVM RPC storage-slot verification. Fixed per-call x402 v2 USDC pricing ($0.005 to $45.00 USDC on Base).",
+    "version": "3.15.3",
+    "description": "v3.15.3 Multichain (5 EVM: Base, Arbitrum, Optimism, Polygon, Ethereum) Autonomous Web3 Security Swarm. 3-Layer Deterministic Pipeline: (1) Linear O(N) lexical sanitization, (2) Structural AST/pattern & cross-contract call-graph analysis across 24 SWC/DeFi rules, 14 token transfer-hook traps, 6 ERC-4626/oracle invariants, and 48-step BigInt AMM math, and (3) 4-Gate false-positive filter + live 5-EVM RPC storage-slot verification. Fixed per-call x402 v2 USDC pricing ($0.005 to $45.00 USDC on Base).",
     "contact": {
       "name": "David del Moral — Founder & Lead Security Researcher",
       "email": "daviddelmoral79@gmail.com",
@@ -950,6 +950,11 @@
                       "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) revocation calldata when a risky spender is decoded.",
                       "additionalProperties": true
                     },
+                    "unifiedPreSignDecision": {
+                      "type": "object",
+                      "description": "Normalized 3-in-1 pre-sign orchestrator verdict ({decision: PROCEED|REVIEW|BLOCK, checksExecuted, tokenOutSafety, ammMevGuard}).",
+                      "additionalProperties": true
+                    },
                     "triggers": {
                       "type": "array",
                       "description": "Triggered drainer/permission heuristics and RPC checks.",
@@ -1065,6 +1070,40 @@
                     "default": 8453,
                     "description": "Target EVM chain ID for live RPC bytecode/EIP-1967 inspection (8453 Base, 42161 Arbitrum, 10 Optimism, 137 Polygon, 1 Ethereum; unknown falls back to 8453)."
                   },
+                  "tokenOut": {
+                    "type": "string",
+                    "description": "Optional output ERC-20 token address (0x...) in a DEX swap to inspect for honeypot/freeze traps in the same pre-sign call (auto-extracted from standard Uniswap/Aerodrome swap calldata when omitted)."
+                  },
+                  "amm": {
+                    "type": "object",
+                    "description": "Optional AMM pool reserves ({reserveIn, reserveOut, amountIn, feeBps, userSlippageBps}) to run exact BigInt slippage and MEV sandwich guard inside the same pre-sign call.",
+                    "properties": {
+                      "reserveIn": {
+                        "type": "string",
+                        "description": "Pool input reserve in atomic units."
+                      },
+                      "reserveOut": {
+                        "type": "string",
+                        "description": "Pool output reserve in atomic units."
+                      },
+                      "amountIn": {
+                        "type": "string",
+                        "description": "Swap input amount in atomic units."
+                      },
+                      "feeBps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9999,
+                        "description": "Pool fee in bps (default 30)."
+                      },
+                      "userSlippageBps": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9999,
+                        "description": "Max slippage tolerance in bps."
+                      }
+                    }
+                  },
                   "ticketId": {
                     "type": "string",
                     "description": "Optional ZK-EC incident ticket ID (TICKET-8453-...) when requesting optional post-incident Safe-Harbor rescue."
@@ -1178,6 +1217,11 @@
                         "null"
                       ],
                       "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) revocation calldata when a risky spender is decoded.",
+                      "additionalProperties": true
+                    },
+                    "unifiedPreSignDecision": {
+                      "type": "object",
+                      "description": "Normalized 3-in-1 pre-sign orchestrator verdict ({decision: PROCEED|REVIEW|BLOCK, checksExecuted, tokenOutSafety, ammMevGuard}).",
                       "additionalProperties": true
                     },
                     "triggers": {
@@ -1997,7 +2041,8 @@
               },
               "example": {
                 "tokenAddress": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-                "chainId": 8453
+                "chainId": 8453,
+                "tier": "FULL"
               }
             }
           }

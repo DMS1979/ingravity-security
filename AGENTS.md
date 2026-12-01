@@ -1,11 +1,11 @@
-# Ingravity Autonomous EVM Security & DeFi Guard v3.15.2
+# Ingravity Autonomous EVM Security & DeFi Guard v3.15.3
 
 Machine-to-machine (M2M) pre-swap honeypot detection, transaction firewall, AMM/MEV math guard, Solidity contract auditing, and Safe-Harbor rescue across 5 EVM chains (`Base 8453`, `Arbitrum 42161`, `Optimism 10`, `Polygon 137`, `Ethereum 1`).
 
 ## Cryptographic Provenance & Zero-Custody Verification
 - Canonical Gateway: https://red-shape-1b3b.daviddelmoral79.workers.dev
 - Open-Source SDK & Verifiable Manifests Repository: https://github.com/DMS1979/ingravity-security
-- Official NPM Package: https://www.npmjs.com/package/ingravity-security (ingravity-security@1.3.6)
+- Official NPM Package: https://www.npmjs.com/package/ingravity-security (ingravity-security@1.3.7)
 - On-Chain Agent Identity: ERC-8004 Agent #1231683 on Base (https://www.8004scan.io/agents/base/1231683)
 - Base Mainnet Treasury (PayTo): 0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f (https://basescan.org/address/0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f#tokentxns)
 - Settlement Asset: Base Mainnet USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)
@@ -25,11 +25,16 @@ const res = await wrapFetchWithPayment(fetch, client)("https://red-shape-1b3b.da
 ### Option 2: HTTP GET CLI (`AgentCash` / `npx` MCP STDIO)
 ```bash
 npx agentcash fetch "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/fast-ping?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chainId=8453"
-npx -y -p ingravity-security@1.3.6 ingravity-mcp
+npx -y -p ingravity-security@1.3.7 ingravity-mcp
 ```
-### Option 3: HTTP POST JSON (Full Forensics / Firewall / Solidity / Rescue)
+### Option 3: HTTP POST JSON & Unified 3-in-1 Pre-Sign Orchestrator (`/api/v1/tx-firewall` / `/api/v1/pre-sign`)
 ```bash
-curl -X POST "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/tx-firewall" -H "Content-Type: application/json" -d '{"to":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","data":"0x","chainId":8453}'
+curl -X POST "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/pre-sign" -H "Content-Type: application/json" -d '{"to":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913","data":"0x","chainId":8453}'
+```
+### Option 4: Remote Streamable-HTTP MCP Clients Without Local Signer (Cursor / Claude / Windsurf / OpenClaw)
+Mint a $1.00 USDC Prepaid Pass once at `/api/v1/pass/topup?usdAmount=1` (+15% bonus = $1.15 credit) and configure static header:
+```json
+{"mcpServers":{"ingravity-security":{"url":"https://red-shape-1b3b.daviddelmoral79.workers.dev/mcp","headers":{"X-Ingravity-Pass":"pass_<YOUR_PREPAID_TOKEN>"}}}}
 ```
 
 ## 3-Layer Deterministic Security Engine
