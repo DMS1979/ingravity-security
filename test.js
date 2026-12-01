@@ -53,7 +53,7 @@ assert.strictEqual(typeof provider.clearReceiptCache, "function");
 
 const actions = provider.getActions();
 assert.ok(Array.isArray(actions) && actions.length === 7, `Expected 7 paid x402 actions, got ${actions ? actions.length : 0}`);
-assert.ok(actions[0].description.includes("$0.01"), "Fast-Ping action must advertise $0.01 floor");
+assert.ok(actions[0].description.includes("$0.005"), "Fast-Ping action must advertise $0.005 floor");
 assert.ok(actions[1].schema.properties.chainId && actions[1].schema.properties.tier, "txFirewall schema must expose chainId and tier");
 assert.ok(actions[6].schema.properties.chainId && actions[6].schema.properties.tier && actions[6].schema.properties.targetId, "deepExploitBounty schema must expose chainId, tier, targetId");
 assert.ok(!actions.some((a) => a.name.includes("quick_check") || /\bFREE\b/i.test(a.description)), "Zero-free-leak violation");
@@ -114,7 +114,7 @@ assert.strictEqual(sdkServerDoc.version, "1.3.7", "sdk server.json version must 
 assert.strictEqual(sdkServerDoc.packages[0].version, "1.3.6", "sdk server.json npm package version must be 1.3.6");
 assert.strictEqual(sdkServerDoc.websiteUrl, "https://red-shape-1b3b.daviddelmoral79.workers.dev", "server.json must declare HTTPS websiteUrl");
 assert.ok(Array.isArray(sdkServerDoc.icons) && sdkServerDoc.icons.length >= 1 && sdkServerDoc.icons[0].src === "https://red-shape-1b3b.daviddelmoral79.workers.dev/favicon.svg", "server.json must declare HTTPS icons");
-assert.ok(sdkServerDoc.description.length <= 100 && sdkServerDoc.description.includes("$0.01"), "server.json description must be <=100 chars and highlight $0.01");
+assert.ok(sdkServerDoc.description.length <= 100 && sdkServerDoc.description.includes("$0.005"), "server.json description must be <=100 chars and highlight $0.005");
 assert.deepStrictEqual(sdkServerDoc, rootServerDoc, "sdk server.json and mcp_registry_server.json must be identical");
 assert.ok(readmeDoc.includes("wrapFetchWithPayment") && readmeDoc.includes("mcprush.com/badge") && readmeDoc.includes("/compact.svg"), "README.md must include 5-line x402 snippet and non-overlapping compact.svg mcprush badge");
 
@@ -276,7 +276,7 @@ assert.ok(readmeDoc.includes("wrapFetchWithPayment") && readmeDoc.includes("mcpr
       ethersRefWallet.address
     );
 
-    // MCP 3: Budget cap guard — must NOT sign when challenge ($0.01) exceeds configured budget ($0.005)
+    // MCP 3: Budget cap guard — must NOT sign when challenge ($0.005) exceeds configured budget ($0.005)
     lastDecodedPayment = null;
     const rawOverBudget = await forwardMcpLine(
       JSON.stringify({

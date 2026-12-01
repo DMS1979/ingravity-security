@@ -93,8 +93,8 @@ const MCP_TOOLS = [
   },
   {
     name: "ingravity_fastPingAddressSafety",
-    title: "Fast EVM Address Safety Ping ($0.01 USDC)",
-    description: "Queries the Ingravity x402 v2 API (/api/v1/fast-ping) for an instant binary SAFE/DANGER address & honeypot gate across 5 EVM chains ($0.01 USDC flat on Base Mainnet, zero API keys). Strictly read-only.",
+    title: "Fast EVM Address Safety Ping ($0.005 USDC)",
+    description: "Queries the Ingravity x402 v2 API (/api/v1/fast-ping) for an instant binary SAFE/DANGER address & honeypot gate across 5 EVM chains ($0.005 USDC flat on Base Mainnet, zero API keys). Strictly read-only.",
     inputSchema: {
       type: "object",
       properties: {
@@ -763,7 +763,7 @@ async function handleMcpMessage(jsonLine, options = {}) {
         version: SERVER_VERSION
       },
       instructions:
-        "Ingravity Security MCP Server (5-EVM Web3 defense). Use local tools ingravity_decodeEvmCalldataSelector and ingravity_encodeErc8021Calldata for structural calldata parsing and ERC-8021 attribution, and the 7 x402-backed API tools ($0.01-$45.00 USDC on Base) for live honeypot, drainer firewall, MEV math, and Solidity audit verdicts. Set INGRAVITY_PRIVATE_KEY + INGRAVITY_AGENT_BUDGET for automatic local gasless EIP-3009 payments."
+        "Ingravity Security MCP Server (5-EVM Web3 defense). Use local tools ingravity_decodeEvmCalldataSelector and ingravity_encodeErc8021Calldata for structural calldata parsing and ERC-8021 attribution, and the 7 x402-backed API tools ($0.005-$45.00 USDC on Base) for live honeypot, drainer firewall, MEV math, and Solidity audit verdicts. Set INGRAVITY_PRIVATE_KEY + INGRAVITY_AGENT_BUDGET for automatic local gasless EIP-3009 payments."
     });
   }
 
@@ -903,7 +903,7 @@ async function runCliCommand(argv, opts = {}) {
       name: SERVER_NAME,
       version: SERVER_VERSION,
       usage: [
-        "npx ingravity-security ping <0xAddress> [chainId=8453]          # $0.01 USDC binary SAFE/DANGER gate",
+        "npx ingravity-security ping <0xAddress> [chainId=8453]          # $0.005 USDC binary SAFE/DANGER gate",
         "npx ingravity-security scan <0xTokenAddress> [chainId=8453]     # $0.04 Signal / $0.12 Full ERC-20 honeypot scan",
         "npx ingravity-security firewall <0xTo> [0xData=0x] [chainId]    # $0.10 USDC pre-sign calldata firewall",
         "npx ingravity-security audit <path/to/Contract.sol>             # $0.85 USDC 24-vector Solidity audit",

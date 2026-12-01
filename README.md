@@ -12,11 +12,11 @@ Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDI
 
 ---
 
-## Architecture & Key Capabilities (`v1.3.5`)
+## Architecture & Key Capabilities (`v1.3.6` · Swarm `v3.15.2`)
 
 This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**, **Universal SDK (`index.js`)**, and minimal Node 22 Alpine `Dockerfile`:
 
-* **Zero-Dependency Local EIP-3009 Auto-Signer:** Built-in Ethereum `keccak256` + `secp256k1` RFC 6979 signer lets MCP agents (`INGRAVITY_PRIVATE_KEY`) and Node.js bots (`{ privateKey }`) settle `$0.01–$0.12 USDC` x402 challenges gaslessly in `<2ms` with zero external packages and strict per-call budget caps (`INGRAVITY_AGENT_BUDGET`).
+* **Zero-Dependency Local EIP-3009 Auto-Signer:** Built-in Ethereum `keccak256` + `secp256k1` RFC 6979 signer lets MCP agents (`INGRAVITY_PRIVATE_KEY`) and Node.js bots (`{ privateKey }`) settle `$0.005–$0.12 USDC` x402 challenges gaslessly locally with zero external packages and strict per-call budget caps (`INGRAVITY_AGENT_BUDGET`).
 * **Universal Wallet Compatibility (`index.js`):** Works out-of-the-box with **Viem** (`privateKeyToAccount` & `WalletClient`), **Ethers v5 & v6** (`new ethers.Wallet(...)`), **Coinbase AgentKit** (`EvmWalletProvider`), **ElizaOS**, or a raw `{ privateKey }` hex string.
 * **Full `@x402/mcp` Wire Protocol (`mcp.js`):** Emits `_meta["x402/error"]` on unpaid challenges, accepts `_meta["x402/payment"]` on retries, returns `_meta["x402/payment-response"]` on settlement, and accepts both `camelCase` and `snake_case` tool names.
 * **Local Deterministic Web3 Tools (Zero Network Required):**
@@ -27,13 +27,13 @@ This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**,
 
 ## Quickstart (1-Command CLI, Zero-Dep Auto-Pay, `@x402/fetch`, MCP & Docker)
 
-### Option 0: Instant 1-Command Terminal CLI (`$0.01 USDC` Gasless Base Auto-Pay)
+### Option 0: Instant 1-Command Terminal CLI (`$0.005 USDC` Gasless Base Auto-Pay)
 
 ```bash
-# Instant $0.01 USDC SAFE/DANGER check (0 ETH gas — EIP-3009 sponsored on Base)
+# Instant $0.005 USDC SAFE/DANGER check (0 ETH gas — EIP-3009 sponsored on Base)
 INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 ping 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 
-# Direct 0x Token Honeypot Scan ($0.04 Signal / $0.12 Full) or <15ms Prepaid Pass ($1 -> 115 pings)
+# Direct 0x Token Honeypot Scan ($0.04 Signal / $0.12 Full) or <15ms Prepaid Pass ($1 -> 230 pings)
 INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 scan 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
 INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 pass 1
 ```
@@ -43,7 +43,7 @@ INGRAVITY_PRIVATE_KEY=0xYOUR_BOT_KEY npx -y ingravity-security@1.3.6 pass 1
 ```js
 const { IngravitySecurityActionProvider } = require("ingravity-security");
 const guard = new IngravitySecurityActionProvider({ privateKey: process.env.INGRAVITY_PRIVATE_KEY, maxSpendUsdc: 0.05 });
-const ping = await guard.fastPing({ address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", chainId: 8453 }); // $0.01 USDC
+const ping = await guard.fastPing({ address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", chainId: 8453 }); // $0.005 USDC
 console.log(ping.verdict, ping.action); // "SAFE" "PROCEED"
 ```
 
@@ -116,10 +116,10 @@ docker run -i --rm ingravity-security-mcp
 
 | Tool Name (`snake_case` alias supported) | API Route | Full Tier | Essential Tier | Capabilities |
 | :--- | :--- | :--- | :--- | :--- |
-| `ingravity_fastPingAddressSafety` (`ingravity_fast_ping`) | `GET /api/v1/fast-ping` | **`$0.01`** | **`$0.01`** | Binary `SAFE / DANGER` gate across 5 EVM chains (`<= $0.05` bots). |
-| `ingravity_inspectEvmTransactionFirewall` (`ingravity_tx_firewall`) | `POST /api/v1/tx-firewall` | **`$0.10`** | **`$0.10`** | Pre-sign calldata simulation, EIP-1967/1167 proxy check & revocation bundle. |
-| `ingravity_scanTokenRugpullAndHoneypot` (`ingravity_token_rug_scanner`) | `POST /api/v1/token-rug-scanner` | **`$0.12`** | **`$0.04`** | Live 5-EVM RPC ERC-20 bytecode disassembly & honeypot detection. |
-| `ingravity_computeDefiSlippageAndLiquidation` (`ingravity_defi_math_guard`) | `POST /api/v1/defi-math-guard` | **`$0.10`** | **`$0.04`** | 48-step exact BigInt AMM slippage, MEV sandwich & perp liquidation math. |
+| `ingravity_fastPingAddressSafety` (`ingravity_fast_ping`) | `GET /api/v1/fast-ping` | **`$0.005`** | **`$0.005`** | Binary `SAFE / DANGER` gate across 5 EVM chains (`<= $0.05` bots). |
+| `ingravity_inspectEvmTransactionFirewall` (`ingravity_tx_firewall`) | `GET \| POST /api/v1/tx-firewall` | **`$0.10`** | **`$0.10`** | Pre-sign calldata simulation, EIP-1967/1167 proxy check & revocation bundle. |
+| `ingravity_scanTokenRugpullAndHoneypot` (`ingravity_token_rug_scanner`) | `GET \| POST /api/v1/token-rug-scanner` | **`$0.12`** | **`$0.04`** | Live 5-EVM RPC ERC-20 bytecode disassembly & honeypot detection. |
+| `ingravity_computeDefiSlippageAndLiquidation` (`ingravity_defi_math_guard`) | `GET \| POST /api/v1/defi-math-guard` | **`$0.10`** | **`$0.04`** | 48-step exact BigInt AMM slippage, MEV sandwich & perp liquidation math. |
 | `ingravity_auditSolidityContract` (`ingravity_audit_solidity`) | `POST /api/v1/audit-solidity` | **`$0.85`** | **`$0.35`** | Deterministic 24-vector Solidity static audit with 4-gate anti-noise filter. |
 | `ingravity_generateMultiContractProtocolDossier` (`ingravity_protocol_dossier`) | `POST /api/v1/protocol-dossier` | **`$12.00`** | **`$3.50`** | Multi-contract (1–20 files) cross-reentrancy & ERC-4626/oracle invariants. |
 | `ingravity_simulateDeepExploitAndWhitehatBounty` (`ingravity_deep_exploit_bounty`) | `POST /api/v1/deep-exploit-bounty` | **`$45.00`** | **`$9.50`** | Flash-loan exploit simulation, live TVL check & unsigned Safe-Harbor plan. |
@@ -128,7 +128,7 @@ docker run -i --rm ingravity-security-mcp
 
 ## 10-Line Base Pre-Swap Guard (Aerodrome & Uniswap Trading Bots)
 
-Block honeypots, hidden tax traps, and malicious approvals **before signing** on Base (`8453`) for `$0.01–$0.04 USDC` using Viem, Ethers, AgentKit, or `{ privateKey }`:
+Block honeypots, hidden tax traps, and malicious approvals **before signing** on Base (`8453`) for `$0.005–$0.04 USDC` using Viem, Ethers, AgentKit, or `{ privateKey }`:
 
 ```javascript
 const { IngravitySecurityActionProvider } = require("ingravity-security");
@@ -137,7 +137,7 @@ async function safeSwapOnBase(signerOrKey, tokenOut, router, swapCalldata) {
   const guard = new IngravitySecurityActionProvider(
     typeof signerOrKey === "string" ? { privateKey: signerOrKey, maxSpendUsdc: 0.05 } : { walletProvider: signerOrKey, maxSpendUsdc: 0.05 }
   );
-  const ping = await guard.fastPing({ address: tokenOut, chainId: 8453 }); // $0.01 USDC
+  const ping = await guard.fastPing({ address: tokenOut, chainId: 8453 }); // $0.005 USDC
   if (ping.action === "ABORT" || ping.verdict === "DANGER") throw new Error("Blocked drainer/honeypot");
   const scan = await guard.tokenRugScanner({ tokenAddress: tokenOut, chainId: 8453, tier: "ESSENTIAL" }); // $0.04
   if (scan.action === "ABORT" || /HIGH_RUG_RISK|CRITICAL_HONEYPOT/.test(scan.verdict)) {

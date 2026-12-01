@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Ingravity Autonomous EVM Security & DeFi Intelligence Swarm",
-    "version": "3.14.0",
-    "description": "v3.14.0 Multichain (5 EVM: Base, Arbitrum, Optimism, Polygon, Ethereum) Autonomous Web3 Security Swarm: $0.01 binary Fast-Ping + $0.04-$0.12 Token Honeypot & MEV Math + Services 2-7 ($0.04-$45.00 floor plus +0.15% Pre-Flight SLA & 5%-10% Whitehat Safe-Harbor Rescue Bounty on saved capital with Anti-Bypass Seal on CRITICAL/HIGH remediation patches), settled per call via x402 v2 (USDC on Base).",
+    "version": "3.15.2",
+    "description": "v3.15.2 Multichain (5 EVM: Base, Arbitrum, Optimism, Polygon, Ethereum) Autonomous Web3 Security Swarm. 3-Layer Deterministic Pipeline: (1) Linear O(N) lexical sanitization, (2) Structural AST/pattern & cross-contract call-graph analysis across 24 SWC/DeFi rules, 14 token transfer-hook traps, 6 ERC-4626/oracle invariants, and 48-step BigInt AMM math, and (3) 4-Gate false-positive filter + live 5-EVM RPC storage-slot verification. Fixed per-call x402 v2 USDC pricing ($0.005 to $45.00 USDC on Base).",
     "contact": {
       "name": "David del Moral — Founder & Lead Security Researcher",
       "email": "daviddelmoral79@gmail.com",
@@ -12,12 +12,13 @@
     "x-agents-md": "https://red-shape-1b3b.daviddelmoral79.workers.dev/agents.md",
     "x-provenance": {
       "githubRepo": "https://github.com/DMS1979/ingravity-security",
-      "erc8004AgentId": 10252,
-      "erc8004RegistryUrl": "https://www.8004scan.io/agents/base/10252",
+      "erc8004AgentId": 1231683,
+      "erc8004RegistryUrl": "https://www.8004scan.io/agents/base/1231683",
       "treasuryBaseScan": "https://basescan.org/address/0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f#tokentxns"
     },
     "x-pricing-catalog": {
-      "model": "Hybrid M2M (Base Floor + 0.15% Pre-Flight SLA & 5%-10% Safe-Harbor Rescue Bounty · Anti-Bypass Seal Services 2-7)",
+      "model": "Fixed Per-Call x402 v2 USDC Pricing (FULL Report & ESSENTIAL Signal-Only Tiers)",
+      "engineArchitecture": "3-Layer Deterministic Pipeline: Layer 1 O(N) Lexical Sanitization -> Layer 2 Structural AST/Pattern & Call-Graph Analysis -> Layer 3 4-Gate False-Positive Filter & Live 5-EVM RPC Verification",
       "supportedNetworks": [
         "eip155:1",
         "eip155:10",
@@ -31,84 +32,91 @@
       "services": [
         {
           "path": "/api/v1/fast-ping",
+          "operationId": "fastPingAddressSafety",
+          "title": "Token Honeypot, Rugpull & EVM Address Safety Check (Fast-Ping)",
           "methods": [
             "GET",
             "POST"
           ],
-          "baseFloorUsd": "$0.01 USDC",
-          "signalOnlyUsd": "$0.01 USDC",
-          "proportionalRateOverCapital": "Flat $0.01 Binary SAFE/DANGER Only (No Forensics)",
-          "antiBypassSeal": false,
-          "summary": "$0.01 USDC Instant Token Honeypot, Rugpull & Address Safety Check Before Swapping (Binary SAFE/DANGER, GET/POST)"
+          "priceUsd": "0.005",
+          "essentialPriceUsd": "0.005",
+          "pricingModel": "Fixed $0.005 USDC per call (Binary SAFE/DANGER gate)",
+          "summary": "$0.005 USDC Fixed Binary Token Honeypot & EVM Address Safety Gate (SAFE/DANGER, GET/POST)"
         },
         {
           "path": "/api/v1/audit-solidity",
+          "operationId": "auditSolidityContract",
+          "title": "24-Vector Solidity Contract Auditor",
           "methods": [
             "POST"
           ],
-          "baseFloorUsd": "$0.85 USDC",
-          "signalOnlyUsd": "$0.35 USDC",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre vulnerabilidad/TVL salvado (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "Deterministic 24-Vector Solidity Audit & Safe-Harbor Guard ($0.85 Floor / $0.35 Signal + 0.15% SLA / 5%-10% Rescue, Anti-Bypass)"
+          "priceUsd": "0.85",
+          "essentialPriceUsd": "0.35",
+          "pricingModel": "Fixed $0.85 USDC Full Report / $0.35 USDC Signal Only per call",
+          "summary": "Deterministic 24-Vector Solidity Contract Audit ($0.85 Full Report / $0.35 Signal Only, POST)"
         },
         {
           "path": "/api/v1/tx-firewall",
+          "operationId": "inspectEvmTransactionFirewall",
+          "title": "EVM Transaction Firewall",
           "methods": [
             "GET",
             "POST"
           ],
-          "baseFloorUsd": "$0.10 USDC",
-          "signalOnlyUsd": "$0.10 USDC",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight | 5%-10% Rescate Safe-Harbor sobre capital salvado (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "Pre-Flight EVM Firewall & Live 5-EVM RPC Forensics ($0.10 Floor + 0.15% Pre-Flight / 5%-10% Safe-Harbor Rescue, Anti-Bypass)"
+          "priceUsd": "0.10",
+          "essentialPriceUsd": "0.10",
+          "pricingModel": "Fixed $0.10 USDC per call (Pre-sign calldata & RPC proxy firewall)",
+          "summary": "Pre-Sign EVM Transaction Firewall & Live 5-EVM RPC Proxy Inspection ($0.10 USDC Fixed, GET/POST)"
         },
         {
           "path": "/api/v1/defi-math-guard",
+          "operationId": "computeDefiSlippageAndLiquidation",
+          "title": "DeFi Slippage, MEV & Liquidation Math Guard",
           "methods": [
             "GET",
             "POST"
           ],
-          "baseFloorUsd": "$0.10 USDC",
-          "signalOnlyUsd": "$0.04 USDC",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Swap | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "Exact BigInt AMM Slippage, MEV Sandwich & Liquidation Guard ($0.10 Floor / $0.04 Signal + 0.15% Swap / 5%-10% Rescue, Anti-Bypass)"
+          "priceUsd": "0.10",
+          "essentialPriceUsd": "0.04",
+          "pricingModel": "Fixed $0.10 USDC Full Report / $0.04 USDC Signal Only per call",
+          "summary": "Deterministic BigInt AMM Slippage, MEV Sandwich & Liquidation Guard ($0.10 Full / $0.04 Signal, GET/POST)"
         },
         {
           "path": "/api/v1/token-rug-scanner",
+          "operationId": "scanTokenRugpullAndHoneypot",
+          "title": "ERC-20 Token Honeypot & Rugpull Safety Scanner",
           "methods": [
             "GET",
             "POST"
           ],
-          "baseFloorUsd": "$0.12 USDC",
-          "signalOnlyUsd": "$0.04 USDC",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Posición | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "5-EVM Token Honeypot & Bytecode/Proxy Forensics ($0.12 Full / $0.04 Signal + 0.15% Position / 5%-10% Rescue, Anti-Bypass, GET/POST)"
+          "priceUsd": "0.12",
+          "essentialPriceUsd": "0.04",
+          "pricingModel": "Fixed $0.12 USDC Full Report / $0.04 USDC Signal Only per call",
+          "summary": "5-EVM ERC-20 Token Honeypot, Bytecode & Proxy Scanner ($0.12 Full / $0.04 Signal, GET/POST)"
         },
         {
           "path": "/api/v1/protocol-dossier",
+          "operationId": "generateMultiContractProtocolDossier",
+          "title": "Multi-Contract DeFi Protocol Auditor",
           "methods": [
             "POST"
           ],
-          "baseFloorUsd": "$12.00 USDC",
-          "signalOnlyUsd": "$3.50 USDC",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre TVL salvado (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "Multi-Contract DeFi Protocol Dossier & Invariant Engine ($12.00 Floor / $3.50 Signal + 0.15% SLA / 5%-10% Rescue, Anti-Bypass)"
+          "priceUsd": "12.00",
+          "essentialPriceUsd": "3.50",
+          "pricingModel": "Fixed $12.00 USDC Full Dossier / $3.50 USDC Signal Only per call",
+          "summary": "Multi-Contract DeFi Protocol Audit, Call-Graph & Invariant Dossier ($12.00 Full / $3.50 Signal, POST)"
         },
         {
           "path": "/api/v1/deep-exploit-bounty",
+          "operationId": "simulateDeepExploitAndWhitehatBounty",
+          "title": "Flash-Loan Exploit Simulator & Safe-Harbor Planner",
           "methods": [
             "POST"
           ],
-          "baseFloorUsd": "$45.00 USDC",
-          "signalOnlyUsd": "$9.50 USDC",
-          "proportionalRateOverCapital": "5%-10% Atomic EIP-5792 / Sequential EOA Safe-Harbor Rescue Split on Rescued Capital (Anti-Bypass)",
-          "antiBypassSeal": true,
-          "summary": "Institutional Flash-Loan Simulation & Atomic Safe-Harbor Rescue ($45.00 Floor / $9.50 Triage + 5%-10% Rescue Split, Anti-Bypass)"
+          "priceUsd": "45.00",
+          "essentialPriceUsd": "9.50",
+          "pricingModel": "Fixed $45.00 USDC Full Simulation / $9.50 USDC Triage Signal per call",
+          "summary": "DeFi Pool Flash-Loan Resilience Simulation & Safe-Harbor Planner ($45.00 Full / $9.50 Triage, POST)"
         }
       ]
     },
@@ -125,7 +133,7 @@
       "payTo": "0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f",
       "baseBuilderCode": "bc_i26d7owr"
     },
-    "x-guidance": "Call GET (query params on fast-ping, token-rug-scanner, tx-firewall, defi-math-guard) or POST JSON to any endpoint: /api/v1/fast-ping (Base: $0.01 + Flat $0.01 Binary SAFE/DANGER Only (No Forensics) / Signal: $0.01), /api/v1/audit-solidity (Base: $0.85 + +0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre vulnerabilidad/TVL salvado (Anti-Bypass) / Signal: $0.35), /api/v1/tx-firewall (Base: $0.10 + +0.15% Pre-Flight | 5%-10% Rescate Safe-Harbor sobre capital salvado (Anti-Bypass) / Signal: $0.10), /api/v1/defi-math-guard (Base: $0.10 + +0.15% Pre-Flight Swap | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass) / Signal: $0.04), /api/v1/token-rug-scanner (Base: $0.12 + +0.15% Pre-Flight Posición | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass) / Signal: $0.04), /api/v1/protocol-dossier (Base: $12.00 + +0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre TVL salvado (Anti-Bypass) / Signal: $3.50), /api/v1/deep-exploit-bounty (Base: $45.00 + 5%-10% Atomic EIP-5792 / Sequential EOA Safe-Harbor Rescue Split on Rescued Capital (Anti-Bypass) / Signal: $9.50). Pass header 'X-Agent-Budget: <usd>' to auto-select Signal Only tier or auto-cap fee. See https://red-shape-1b3b.daviddelmoral79.workers.dev/agents.md for examples. Settlement: x402 v2 USDC on Base (eip155:8453) to 0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f."
+    "x-guidance": "Call GET (query params on fast-ping, token-rug-scanner, tx-firewall, defi-math-guard) or POST JSON to any endpoint: /api/v1/fast-ping (Full: 0.005 USDC / Signal: 0.005 USDC), /api/v1/audit-solidity (Full: 0.85 USDC / Signal: 0.35 USDC), /api/v1/tx-firewall (Full: 0.10 USDC / Signal: 0.10 USDC), /api/v1/defi-math-guard (Full: 0.10 USDC / Signal: 0.04 USDC), /api/v1/token-rug-scanner (Full: 0.12 USDC / Signal: 0.04 USDC), /api/v1/protocol-dossier (Full: 12.00 USDC / Signal: 3.50 USDC), /api/v1/deep-exploit-bounty (Full: 45.00 USDC / Signal: 9.50 USDC). Pass tier='ESSENTIAL' or header 'X-Agent-Budget: <usd>' to select Signal Only tier. See https://red-shape-1b3b.daviddelmoral79.workers.dev/agents.md for examples. Settlement: x402 v2 USDC on Base (eip155:8453) to 0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f."
   },
   "servers": [
     {
@@ -135,7 +143,8 @@
   "paths": {
     "/api/v1/fast-ping": {
       "get": {
-        "operationId": "base_token_honeypot_check",
+        "operationId": "fastPingAddressSafetyGet",
+        "x-canonical-operation-id": "fastPingAddressSafety",
         "tags": [
           "Honeypot Check",
           "Token Safety",
@@ -145,8 +154,8 @@
           "Fast Ping",
           "Base x402"
         ],
-        "summary": "Base token honeypot, rugpull & EVM address safety check ($0.01 USDC, GET/POST)",
-        "description": "Designed for high-frequency trading bots and autonomous agents (maxAutoPay <= $0.05 USDC). Supports both HTTP GET (?address=0x...&chainId=8453) and POST JSON to check any ERC-20 tokenAddress or spender for honeypot traps and drainers before swapping across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) with zero forensic leakage. Upgrade to GET/POST /api/v1/token-rug-scanner ($0.04 Signal / $0.12 Full) or /api/v1/tx-firewall ($0.10 USDC) for sell-simulation & Safe-Harbor calldata. Also accepts HTTP GET query parameters for zero-body AgentCash / curl invocations.",
+        "summary": "$0.005 USDC Fixed Binary Token Honeypot & EVM Address Safety Gate (SAFE/DANGER, GET/POST)",
+        "description": "Fixed-price ($0.005 USDC) binary address and ERC-20 token safety check across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET (?address=0x...&chainId=8453) or POST JSON. Queries the D1/KV threat ledger and live RPC bytecode/proxy selectors (Layer 3 of the Ingravity 3-layer deterministic pipeline) to return an immediate SAFE, DANGER, or UNKNOWN_UNVERIFIED_RPC signal before swapping. For full bytecode disassembly or calldata simulation, call /api/v1/token-rug-scanner ($0.04/$0.12 USDC) or /api/v1/tx-firewall ($0.10 USDC).",
         "parameters": [
           {
             "name": "address",
@@ -281,7 +290,7 @@
             }
           },
           "402": {
-            "description": "Payment Required ($0.01 USDC / Signal $0.01 USDC on Base Mainnet eip155:8453 via x402 v2)"
+            "description": "Payment Required ($0.005 USDC / Signal $0.005 USDC on Base Mainnet eip155:8453 via x402 v2)"
           }
         },
         "x-payment-info": {
@@ -296,23 +305,26 @@
               }
             }
           ],
+          "amount": "0.005",
+          "essentialSignalOnlyAmount": "0.005",
           "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.01"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.005",
+            "essentialAmountUsd": "0.005"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.01",
-          "essentialSignalOnlyAmount": "0.01",
-          "proportionalRateOverCapital": "Flat $0.01 Binary SAFE/DANGER Only (No Forensics)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.005",
+          "essentialSignalOnlyAmountUsd": "0.005",
+          "pricingModel": "Fixed $0.005 USDC per call (Binary SAFE/DANGER gate)",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       },
       "post": {
-        "operationId": "base_token_safety",
+        "operationId": "fastPingAddressSafety",
         "tags": [
           "Honeypot Check",
           "Token Safety",
@@ -322,8 +334,8 @@
           "Fast Ping",
           "Base x402"
         ],
-        "summary": "Base token safety check (honeypot, rugpull & drainer gate, $0.01 USDC POST)",
-        "description": "Designed for high-frequency trading bots and autonomous agents (maxAutoPay <= $0.05 USDC). Supports both HTTP GET (?address=0x...&chainId=8453) and POST JSON to check any ERC-20 tokenAddress or spender for honeypot traps and drainers before swapping across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) with zero forensic leakage. Upgrade to GET/POST /api/v1/token-rug-scanner ($0.04 Signal / $0.12 Full) or /api/v1/tx-firewall ($0.10 USDC) for sell-simulation & Safe-Harbor calldata.",
+        "summary": "$0.005 USDC Fixed Binary Token Honeypot & EVM Address Safety Gate (SAFE/DANGER, GET/POST)",
+        "description": "Fixed-price ($0.005 USDC) binary address and ERC-20 token safety check across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET (?address=0x...&chainId=8453) or POST JSON. Queries the D1/KV threat ledger and live RPC bytecode/proxy selectors (Layer 3 of the Ingravity 3-layer deterministic pipeline) to return an immediate SAFE, DANGER, or UNKNOWN_UNVERIFIED_RPC signal before swapping. For full bytecode disassembly or calldata simulation, call /api/v1/token-rug-scanner ($0.04/$0.12 USDC) or /api/v1/tx-firewall ($0.10 USDC).",
         "requestBody": {
           "required": true,
           "content": {
@@ -455,7 +467,7 @@
             }
           },
           "402": {
-            "description": "Payment Required ($0.01 USDC / Signal $0.01 USDC on Base Mainnet eip155:8453 via x402 v2)"
+            "description": "Payment Required ($0.005 USDC / Signal $0.005 USDC on Base Mainnet eip155:8453 via x402 v2)"
           }
         },
         "x-payment-info": {
@@ -470,33 +482,36 @@
               }
             }
           ],
+          "amount": "0.005",
+          "essentialSignalOnlyAmount": "0.005",
           "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.01"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.005",
+            "essentialAmountUsd": "0.005"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.01",
-          "essentialSignalOnlyAmount": "0.01",
-          "proportionalRateOverCapital": "Flat $0.01 Binary SAFE/DANGER Only (No Forensics)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.005",
+          "essentialSignalOnlyAmountUsd": "0.005",
+          "pricingModel": "Fixed $0.005 USDC per call (Binary SAFE/DANGER gate)",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
     "/api/v1/audit-solidity": {
       "post": {
-        "operationId": "smart_contract_audit",
+        "operationId": "auditSolidityContract",
         "tags": [
           "Solidity Security",
           "Smart Contract Audit",
           "ERC-4626",
           "24 SWC Vectors"
         ],
-        "summary": "Smart contract audit (Solidity 24 vectors + Safe-Harbor TVL rescue, $0.85 Floor + 0.15%/5%-10%)",
-        "description": "Deterministic O(N) lexical sanitization + 4-Gate Institutional Anti-Rejection Filter (excludes sub-unit dust rounding & trusted-admin paths) covering 24 SWC/DeFi attack vectors across 5 EVM chains. Base $0.85 USDC ($0.35 Signal) confirms vulnerability verdict & severity; Anti-Bypass Seal keeps exact line coordinates & remediation patches for CRITICAL/HIGH exploits sealed behind the +0.15% SLA or 5%-10% Atomic Safe-Harbor rescue split (90%-95% to owner treasury, 5%-10% whitehat bounty on saved capital).",
+        "summary": "Deterministic 24-Vector Solidity Contract Audit ($0.85 Full Report / $0.35 Signal Only, POST)",
+        "description": "Executes the 3-layer deterministic Solidity analysis pipeline across 24 SWC/DeFi vulnerability vectors: (1) linear O(N) lexical sanitization stripping comments and string literals while preserving exact line coordinates, (2) structural AST/pattern inspection of function modifiers, state-mutation ordering (CEI), and ERC-4626/oracle invariants, and (3) a 4-gate false-positive filter (excluding sub-unit dust rounding and authorized admin paths) combined with optional live 5-EVM RPC TVL verification. Fixed pricing: $0.85 USDC (FULL) delivers all line-level findings, severity counts, and remediation guidance; $0.35 USDC (ESSENTIAL) delivers readiness score, grade, and severity totals.",
         "requestBody": {
           "required": true,
           "content": {
@@ -527,11 +542,11 @@
                   },
                   "contractAddress": {
                     "type": "string",
-                    "description": "Optional deployed EVM contract address (0x...) on chainId to verify live TVL via RPC and generate unsigned Safe-Harbor rescue calldata."
+                    "description": "Optional deployed EVM contract address (0x...) on chainId to verify live TVL via RPC and generate optional unsigned Safe-Harbor remediation calldata."
                   },
                   "ownerTreasury": {
                     "type": "string",
-                    "description": "Optional protocol owner/multisig recipient (0x...) designated to receive 90%-95% of rescued capital in generated unsigned calldata."
+                    "description": "Optional protocol owner/multisig recipient (0x...) designated in generated unsigned remediation calldata."
                   },
                   "tier": {
                     "type": "string",
@@ -540,7 +555,7 @@
                       "ESSENTIAL"
                     ],
                     "default": "FULL",
-                    "description": "Billing & output depth: FULL ($0.85 USDC) includes findings and Safe-Harbor calldata (subject to Anti-Bypass sealing on CRITICAL/HIGH until proportional settlement); ESSENTIAL ($0.35 USDC) returns score, grade, status, and severity counts only."
+                    "description": "Billing & output depth: FULL ($0.85 USDC fixed) returns complete line-level findings, severity breakdown, and remediation patches; ESSENTIAL ($0.35 USDC fixed) returns score, grade, status, and severity counts only."
                   }
                 },
                 "required": [
@@ -664,7 +679,7 @@
                     },
                     "findings": {
                       "type": "array",
-                      "description": "Per-finding details with line coordinates and fix guidance (FULL tier only; CRITICAL/HIGH coordinates sealed until proportional settlement when applicable).",
+                      "description": "Complete per-finding details with exact line coordinates, code snippets, and remediation patches (FULL tier).",
                       "items": {
                         "type": "object",
                         "additionalProperties": true
@@ -672,12 +687,12 @@
                     },
                     "capitalSalvageAndSafeHarbor": {
                       "type": "object",
-                      "description": "Unsigned Safe-Harbor rescue plan or optional pre-deploy circuit-breaker snippet (FULL tier only).",
+                      "description": "Optional unsigned remediation plan or pre-deploy circuit-breaker snippet (FULL tier).",
                       "additionalProperties": true
                     },
                     "proportionalRescueCommissionPolicy": {
                       "type": "object",
-                      "description": "0.15% Pre-Flight SLA and 5%-10% Safe-Harbor policy metadata (FULL tier only).",
+                      "description": "Billing policy confirmation indicating full diagnostic delivery under fixed per-call pricing (FULL tier).",
                       "additionalProperties": true
                     }
                   },
@@ -730,34 +745,37 @@
               }
             }
           ],
+          "amount": "0.85",
+          "essentialSignalOnlyAmount": "0.35",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "0.35",
-            "max": "0.85"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.85",
+            "essentialAmountUsd": "0.35"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.85",
-          "essentialSignalOnlyAmount": "0.35",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre vulnerabilidad/TVL salvado (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.85",
+          "essentialSignalOnlyAmountUsd": "0.35",
+          "pricingModel": "Fixed $0.85 USDC Full Report / $0.35 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
     "/api/v1/tx-firewall": {
       "get": {
-        "operationId": "wallet_drainer_check",
+        "operationId": "inspectEvmTransactionFirewallGet",
+        "x-canonical-operation-id": "inspectEvmTransactionFirewall",
         "tags": [
           "EVM Firewall",
           "Wallet Drainer Protection",
           "Permit2",
           "EIP-1967 Storage"
         ],
-        "summary": "Wallet drainer check & ERC-20 approval spender firewall on Base & 5 EVMs ($0.10 USDC + Safe-Harbor Rescue)",
-        "description": "Live Multichain EVM RPC inspection (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1: eth_getCode + EIP-1967 storage slots) + Ready-to-sign EIP-5792 / sequential EOA revocation calldata. Hybrid Pricing: $0.10 USDC base floor (<$200 USD), plus +0.15% Pre-Flight protection / 5%-10% Whitehat Safe-Harbor rescue bounty (Anti-Bypass Seal locks compromised spender & rescue calldata on active critical threats until bounty settlement). Also accepts HTTP GET query parameters for zero-body AgentCash / curl invocations.",
+        "summary": "Pre-Sign EVM Transaction Firewall & Live 5-EVM RPC Proxy Inspection ($0.10 USDC Fixed, GET/POST)",
+        "description": "Fixed-price ($0.10 USDC) pre-sign transaction firewall across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET or POST JSON. Combines deterministic ABI calldata decoding (ERC-20 approve, NFT setApprovalForAll, EIP-2612/Permit2 signatures, recursive multicall) with live RPC bytecode and EIP-1967/EIP-1167 proxy storage-slot verification to detect wallet drainers and generate unsigned approve(spender, 0) revocation calldata.",
         "parameters": [
           {
             "name": "to",
@@ -929,7 +947,7 @@
                         "object",
                         "null"
                       ],
-                      "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) calldata when spender is decoded (or lock notice when masked in pre-flight tier).",
+                      "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) revocation calldata when a risky spender is decoded.",
                       "additionalProperties": true
                     },
                     "triggers": {
@@ -983,19 +1001,22 @@
               }
             }
           ],
+          "amount": "0.10",
+          "essentialSignalOnlyAmount": "0.10",
           "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.10"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.10",
+            "essentialAmountUsd": "0.10"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.10",
-          "essentialSignalOnlyAmount": "0.10",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight | 5%-10% Rescate Safe-Harbor sobre capital salvado (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.10",
+          "essentialSignalOnlyAmountUsd": "0.10",
+          "pricingModel": "Fixed $0.10 USDC per call (Pre-sign calldata & RPC proxy firewall)",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       },
       "post": {
@@ -1006,8 +1027,8 @@
           "Permit2",
           "EIP-1967 Storage"
         ],
-        "summary": "Pre-Flight EVM Firewall & Live 5-EVM RPC Forensics ($0.10 Floor + 0.15% Pre-Flight / 5%-10% Safe-Harbor Rescue, Anti-Bypass)",
-        "description": "Live Multichain EVM RPC inspection (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1: eth_getCode + EIP-1967 storage slots) + Ready-to-sign EIP-5792 / sequential EOA revocation calldata. Hybrid Pricing: $0.10 USDC base floor (<$200 USD), plus +0.15% Pre-Flight protection / 5%-10% Whitehat Safe-Harbor rescue bounty (Anti-Bypass Seal locks compromised spender & rescue calldata on active critical threats until bounty settlement).",
+        "summary": "Pre-Sign EVM Transaction Firewall & Live 5-EVM RPC Proxy Inspection ($0.10 USDC Fixed, GET/POST)",
+        "description": "Fixed-price ($0.10 USDC) pre-sign transaction firewall across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET or POST JSON. Combines deterministic ABI calldata decoding (ERC-20 approve, NFT setApprovalForAll, EIP-2612/Permit2 signatures, recursive multicall) with live RPC bytecode and EIP-1967/EIP-1167 proxy storage-slot verification to detect wallet drainers and generate unsigned approve(spender, 0) revocation calldata.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1025,7 +1046,7 @@
                   },
                   "from": {
                     "type": "string",
-                    "description": "Optional sender wallet address (0x...) also matched against active ZK-EC whale exposure dossiers."
+                    "description": "Optional sender wallet address (0x...) evaluated for allowance context."
                   },
                   "value": {
                     "type": "string",
@@ -1046,11 +1067,11 @@
                   },
                   "ticketId": {
                     "type": "string",
-                    "description": "Optional ZK-EC blinded exposure ticket ID (TICKET-8453-...) to unseal full remediation coordinates upon x402 rescue settlement."
+                    "description": "Optional ZK-EC incident ticket ID (TICKET-8453-...) when requesting optional post-incident Safe-Harbor rescue."
                   },
                   "capitalAtRiskUsd": {
                     "type": "number",
-                    "description": "Optional protected capital value in USD for +0.15% Pre-Flight SLA / Safe-Harbor rescue quoting."
+                    "description": "Optional transaction value in USD used for risk context labeling."
                   }
                 },
                 "required": [
@@ -1156,7 +1177,7 @@
                         "object",
                         "null"
                       ],
-                      "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) calldata when spender is decoded (or lock notice when masked in pre-flight tier).",
+                      "description": "Unsigned EIP-5792 wallet_sendCalls and approve(spender, 0) revocation calldata when a risky spender is decoded.",
                       "additionalProperties": true
                     },
                     "triggers": {
@@ -1210,25 +1231,29 @@
               }
             }
           ],
+          "amount": "0.10",
+          "essentialSignalOnlyAmount": "0.10",
           "price": {
-            "mode": "fixed",
-            "currency": "USD",
-            "amount": "0.10"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.10",
+            "essentialAmountUsd": "0.10"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.10",
-          "essentialSignalOnlyAmount": "0.10",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight | 5%-10% Rescate Safe-Harbor sobre capital salvado (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.10",
+          "essentialSignalOnlyAmountUsd": "0.10",
+          "pricingModel": "Fixed $0.10 USDC per call (Pre-sign calldata & RPC proxy firewall)",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
     "/api/v1/defi-math-guard": {
       "get": {
-        "operationId": "mev_protection",
+        "operationId": "computeDefiSlippageAndLiquidationGet",
+        "x-canonical-operation-id": "computeDefiSlippageAndLiquidation",
         "tags": [
           "DeFi Math",
           "MEV Sandwich Protection",
@@ -1236,8 +1261,8 @@
           "BigInt Precision",
           "Pre-Swap Check"
         ],
-        "summary": "MEV protection, DeFi AMM slippage & liquidation guard ($0.10 Full / $0.04 Signal + Rescue)",
-        "description": "48-step exact BigInt binary search for optimal MEV sandwich vectors and mathematically provable minAmountOut (supports GET query params & POST JSON). Hybrid Pricing: $0.10 USDC base floor ($0.04 Signal Only), plus +0.15% Pre-Flight swap protection or 5%-10% Whitehat Safe-Harbor commission on capital rescued from critical MEV/liquidation exposure (Anti-Bypass Seal applies to CRITICAL/HIGH remediation fixes when saving exposed live liquidity). Also accepts HTTP GET query parameters for zero-body AgentCash / curl invocations.",
+        "summary": "Deterministic BigInt AMM Slippage, MEV Sandwich & Liquidation Guard ($0.10 Full / $0.04 Signal, GET/POST)",
+        "description": "Fixed-price ($0.10 USDC Full / $0.04 USDC Signal Only) 18-decimal BigInt AMM swap and perpetual margin calculator supporting both HTTP GET query parameters and POST JSON. Runs a 48-step binary search for MEV sandwich extraction bounds, exact constant-product output, price impact in basis points, and perpetual liquidation distance.",
         "parameters": [
           {
             "name": "reserveIn",
@@ -1375,17 +1400,17 @@
                     },
                     "amm": {
                       "type": "object",
-                      "description": "Exact BigInt swap metrics and optimal MEV sandwich profitability bounds (FULL tier only, when amm supplied).",
+                      "description": "Exact BigInt swap metrics and optimal MEV sandwich profitability bounds (FULL tier, when amm supplied).",
                       "additionalProperties": true
                     },
                     "leverage": {
                       "type": "object",
-                      "description": "Exact liquidation price, distance-to-liquidation %, and health factor (FULL tier only, when leverage supplied).",
+                      "description": "Exact liquidation price, distance-to-liquidation %, and health factor (FULL tier, when leverage supplied).",
                       "additionalProperties": true
                     },
                     "proportionalRescueCommissionPolicy": {
                       "type": "object",
-                      "description": "0.15% Pre-Flight swap and 5%-10% Safe-Harbor terms (FULL tier only).",
+                      "description": "Billing policy confirmation indicating full diagnostic delivery under fixed per-call pricing (FULL tier).",
                       "additionalProperties": true
                     }
                   },
@@ -1424,20 +1449,22 @@
               }
             }
           ],
+          "amount": "0.10",
+          "essentialSignalOnlyAmount": "0.04",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "0.04",
-            "max": "0.10"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.10",
+            "essentialAmountUsd": "0.04"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.10",
-          "essentialSignalOnlyAmount": "0.04",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Swap | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.10",
+          "essentialSignalOnlyAmountUsd": "0.04",
+          "pricingModel": "Fixed $0.10 USDC Full Report / $0.04 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       },
       "post": {
@@ -1449,8 +1476,8 @@
           "BigInt Precision",
           "Pre-Swap Check"
         ],
-        "summary": "Exact BigInt AMM Slippage, MEV Sandwich & Liquidation Guard ($0.10 Floor / $0.04 Signal + 0.15% Swap / 5%-10% Rescue, Anti-Bypass)",
-        "description": "48-step exact BigInt binary search for optimal MEV sandwich vectors and mathematically provable minAmountOut (supports GET query params & POST JSON). Hybrid Pricing: $0.10 USDC base floor ($0.04 Signal Only), plus +0.15% Pre-Flight swap protection or 5%-10% Whitehat Safe-Harbor commission on capital rescued from critical MEV/liquidation exposure (Anti-Bypass Seal applies to CRITICAL/HIGH remediation fixes when saving exposed live liquidity).",
+        "summary": "Deterministic BigInt AMM Slippage, MEV Sandwich & Liquidation Guard ($0.10 Full / $0.04 Signal, GET/POST)",
+        "description": "Fixed-price ($0.10 USDC Full / $0.04 USDC Signal Only) 18-decimal BigInt AMM swap and perpetual margin calculator supporting both HTTP GET query parameters and POST JSON. Runs a 48-step binary search for MEV sandwich extraction bounds, exact constant-product output, price impact in basis points, and perpetual liquidation distance.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1548,7 +1575,7 @@
                       "ESSENTIAL"
                     ],
                     "default": "FULL",
-                    "description": "Billing & output depth: FULL ($0.10 USDC) returns exact amm and leverage structures; ESSENTIAL ($0.04 USDC) returns top-level action, signal, and savedCapitalEstimateUsd only."
+                    "description": "Billing & output depth: FULL ($0.10 USDC fixed) returns exact amm and leverage structures; ESSENTIAL ($0.04 USDC fixed) returns top-level action, signal, and savedCapitalEstimateUsd only."
                   }
                 },
                 "required": [
@@ -1608,17 +1635,17 @@
                     },
                     "amm": {
                       "type": "object",
-                      "description": "Exact BigInt swap metrics and optimal MEV sandwich profitability bounds (FULL tier only, when amm supplied).",
+                      "description": "Exact BigInt swap metrics and optimal MEV sandwich profitability bounds (FULL tier, when amm supplied).",
                       "additionalProperties": true
                     },
                     "leverage": {
                       "type": "object",
-                      "description": "Exact liquidation price, distance-to-liquidation %, and health factor (FULL tier only, when leverage supplied).",
+                      "description": "Exact liquidation price, distance-to-liquidation %, and health factor (FULL tier, when leverage supplied).",
                       "additionalProperties": true
                     },
                     "proportionalRescueCommissionPolicy": {
                       "type": "object",
-                      "description": "0.15% Pre-Flight swap and 5%-10% Safe-Harbor terms (FULL tier only).",
+                      "description": "Billing policy confirmation indicating full diagnostic delivery under fixed per-call pricing (FULL tier).",
                       "additionalProperties": true
                     }
                   },
@@ -1657,26 +1684,29 @@
               }
             }
           ],
+          "amount": "0.10",
+          "essentialSignalOnlyAmount": "0.04",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "0.04",
-            "max": "0.10"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.10",
+            "essentialAmountUsd": "0.04"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.10",
-          "essentialSignalOnlyAmount": "0.04",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Swap | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.10",
+          "essentialSignalOnlyAmountUsd": "0.04",
+          "pricingModel": "Fixed $0.10 USDC Full Report / $0.04 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
     "/api/v1/token-rug-scanner": {
       "get": {
-        "operationId": "rugpull_token_safety_evm",
+        "operationId": "scanTokenRugpullAndHoneypotGet",
+        "x-canonical-operation-id": "scanTokenRugpullAndHoneypot",
         "tags": [
           "Honeypot Detection",
           "Token Safety",
@@ -1685,8 +1715,8 @@
           "Live 5-EVM RPC Bytecode",
           "EIP-1167 Clones"
         ],
-        "summary": "ERC-20 token rugpull, honeypot & LP safety check on Base & 5 EVMs ($0.12 Full / $0.04 Signal + Rescue)",
-        "description": "Audits any EVM token (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) directly by tokenAddress (0x...) via GET query or POST JSON without requiring Solidity source code! Performs live RPC bytecode selector disassembly (blacklist, hidden mint, dynamic sell tax, pause switches), EIP-1967/EIP-1167 proxy implementation inspection, plus 14-rule AST analysis when optional .sol code is supplied. Hybrid Pricing: $0.12 USDC Full Report ($0.04 Signal Only) + 0.15% Pre-Flight / 5%-10% Safe-Harbor rescue split on saved capital (Anti-Bypass Seal on salvageable CRITICAL/HIGH fixes). Also accepts HTTP GET query parameters for zero-body AgentCash / curl invocations.",
+        "summary": "5-EVM ERC-20 Token Honeypot, Bytecode & Proxy Scanner ($0.12 Full / $0.04 Signal, GET/POST)",
+        "description": "Fixed-price ($0.12 USDC Full Report / $0.04 USDC Signal Only) ERC-20 token security scanner across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET or POST JSON. Combines Layer 3 live RPC bytecode selector disassembly (blacklist, hidden mint, dynamic sell tax, pause switches) and EIP-1967/EIP-1167 proxy implementation inspection with Layer 1 O(N) lexical sanitization and Layer 2 14-rule structural AST/pattern analysis when optional Solidity code is supplied.",
         "parameters": [
           {
             "name": "tokenAddress",
@@ -1803,7 +1833,7 @@
                     },
                     "inspectionMode": {
                       "type": "string",
-                      "description": "Whether inspection used live RPC bytecode, static Solidity AST, or hybrid."
+                      "description": "Whether inspection used live RPC bytecode, static Solidity structural AST/pattern scan, or hybrid."
                     },
                     "tokenName": {
                       "type": "string",
@@ -1822,7 +1852,7 @@
                     },
                     "sellSimulation": {
                       "type": "object",
-                      "description": "Simulated sellability and liquidity-lock indicators (FULL tier only).",
+                      "description": "Simulated sellability and liquidity-lock indicators (FULL tier).",
                       "additionalProperties": true
                     },
                     "liveOnChainForensics": {
@@ -1830,17 +1860,17 @@
                         "object",
                         "null"
                       ],
-                      "description": "Live RPC bytecode size, proxy implementation, owner status, and pause state (FULL tier only).",
+                      "description": "Live RPC bytecode size, proxy implementation, owner status, and pause state (FULL tier).",
                       "additionalProperties": true
                     },
                     "pillars": {
                       "type": "object",
-                      "description": "Boolean breakdown across 6 rugpull pillars (FULL tier only).",
+                      "description": "Boolean breakdown across 6 rugpull pillars (FULL tier).",
                       "additionalProperties": true
                     },
                     "forensicEvidence": {
                       "type": "array",
-                      "description": "Matched AST and bytecode rules with snippets (FULL tier only).",
+                      "description": "Matched structural AST/pattern and bytecode rules with snippets (FULL tier).",
                       "items": {
                         "type": "object",
                         "additionalProperties": true
@@ -1890,24 +1920,26 @@
               }
             }
           ],
+          "amount": "0.12",
+          "essentialSignalOnlyAmount": "0.04",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "0.04",
-            "max": "0.12"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.12",
+            "essentialAmountUsd": "0.04"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.12",
-          "essentialSignalOnlyAmount": "0.04",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Posición | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.12",
+          "essentialSignalOnlyAmountUsd": "0.04",
+          "pricingModel": "Fixed $0.12 USDC Full Report / $0.04 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       },
       "post": {
-        "operationId": "rugpull_detection",
+        "operationId": "scanTokenRugpullAndHoneypot",
         "tags": [
           "Honeypot Detection",
           "Token Safety",
@@ -1916,8 +1948,8 @@
           "Live 5-EVM RPC Bytecode",
           "EIP-1167 Clones"
         ],
-        "summary": "Rugpull detection & 5-EVM ERC-20 honeypot/bytecode scanner ($0.12 Full / $0.04 Signal + Rescue)",
-        "description": "Audits any EVM token (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) directly by tokenAddress (0x...) via GET query or POST JSON without requiring Solidity source code! Performs live RPC bytecode selector disassembly (blacklist, hidden mint, dynamic sell tax, pause switches), EIP-1967/EIP-1167 proxy implementation inspection, plus 14-rule AST analysis when optional .sol code is supplied. Hybrid Pricing: $0.12 USDC Full Report ($0.04 Signal Only) + 0.15% Pre-Flight / 5%-10% Safe-Harbor rescue split on saved capital (Anti-Bypass Seal on salvageable CRITICAL/HIGH fixes).",
+        "summary": "5-EVM ERC-20 Token Honeypot, Bytecode & Proxy Scanner ($0.12 Full / $0.04 Signal, GET/POST)",
+        "description": "Fixed-price ($0.12 USDC Full Report / $0.04 USDC Signal Only) ERC-20 token security scanner across 5 EVM chains (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1) via HTTP GET or POST JSON. Combines Layer 3 live RPC bytecode selector disassembly (blacklist, hidden mint, dynamic sell tax, pause switches) and EIP-1967/EIP-1167 proxy implementation inspection with Layer 1 O(N) lexical sanitization and Layer 2 14-rule structural AST/pattern analysis when optional Solidity code is supplied.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1943,7 +1975,7 @@
                   },
                   "code": {
                     "type": "string",
-                    "description": "Optional Solidity (.sol) source code for pre-deployment 14-rule rugpull AST scan or hybrid source + bytecode analysis."
+                    "description": "Optional Solidity (.sol) source code for pre-deployment O(N) lexical + 14-rule structural AST/pattern scan or hybrid source + bytecode analysis."
                   },
                   "tokenName": {
                     "type": "string",
@@ -1956,7 +1988,7 @@
                       "ESSENTIAL"
                     ],
                     "default": "FULL",
-                    "description": "Billing & output depth: FULL ($0.12 USDC) returns sellSimulation, liveOnChainForensics, risk pillars, and forensicEvidence; ESSENTIAL ($0.04 USDC) returns verdict, canSell, score, and action scalars only."
+                    "description": "Billing & output depth: FULL ($0.12 USDC fixed) returns sellSimulation, liveOnChainForensics, risk pillars, and forensicEvidence; ESSENTIAL ($0.04 USDC fixed) returns verdict, canSell, score, and action scalars only."
                   }
                 },
                 "required": [
@@ -2034,7 +2066,7 @@
                     },
                     "inspectionMode": {
                       "type": "string",
-                      "description": "Whether inspection used live RPC bytecode, static Solidity AST, or hybrid."
+                      "description": "Whether inspection used live RPC bytecode, static Solidity structural AST/pattern scan, or hybrid."
                     },
                     "tokenName": {
                       "type": "string",
@@ -2053,7 +2085,7 @@
                     },
                     "sellSimulation": {
                       "type": "object",
-                      "description": "Simulated sellability and liquidity-lock indicators (FULL tier only).",
+                      "description": "Simulated sellability and liquidity-lock indicators (FULL tier).",
                       "additionalProperties": true
                     },
                     "liveOnChainForensics": {
@@ -2061,17 +2093,17 @@
                         "object",
                         "null"
                       ],
-                      "description": "Live RPC bytecode size, proxy implementation, owner status, and pause state (FULL tier only).",
+                      "description": "Live RPC bytecode size, proxy implementation, owner status, and pause state (FULL tier).",
                       "additionalProperties": true
                     },
                     "pillars": {
                       "type": "object",
-                      "description": "Boolean breakdown across 6 rugpull pillars (FULL tier only).",
+                      "description": "Boolean breakdown across 6 rugpull pillars (FULL tier).",
                       "additionalProperties": true
                     },
                     "forensicEvidence": {
                       "type": "array",
-                      "description": "Matched AST and bytecode rules with snippets (FULL tier only).",
+                      "description": "Matched structural AST/pattern and bytecode rules with snippets (FULL tier).",
                       "items": {
                         "type": "object",
                         "additionalProperties": true
@@ -2121,20 +2153,22 @@
               }
             }
           ],
+          "amount": "0.12",
+          "essentialSignalOnlyAmount": "0.04",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "0.04",
-            "max": "0.12"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "0.12",
+            "essentialAmountUsd": "0.04"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "0.12",
-          "essentialSignalOnlyAmount": "0.04",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight Posición | 5%-10% Rescate Safe-Harbor sobre liquidez salvada (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "0.12",
+          "essentialSignalOnlyAmountUsd": "0.04",
+          "pricingModel": "Fixed $0.12 USDC Full Report / $0.04 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
@@ -2147,8 +2181,8 @@
           "Bug Bounty Dossier",
           "Invariant Engine"
         ],
-        "summary": "Multi-Contract DeFi Protocol Dossier & Invariant Engine ($12.00 Floor / $3.50 Signal + 0.15% SLA / 5%-10% Rescue, Anti-Bypass)",
-        "description": "Cross-contract call graph across 5 EVM chains (up to 20 files), cross-contract Read-Only Reentrancy detection & 6 ERC-4626/Oracle invariants. Base $12.00 USDC ($3.50 Signal) delivers executive verdict, call graph & Atomic 90%-95% / 5%-10% Safe-Harbor rescue bundle; Anti-Bypass Seal keeps exact line-level patches for CRITICAL/HIGH vulnerabilities sealed until settling the +0.15% SLA or 5%-10% Safe-Harbor rescue split on saved capital.",
+        "summary": "Multi-Contract DeFi Protocol Audit, Call-Graph & Invariant Dossier ($12.00 Full / $3.50 Signal, POST)",
+        "description": "Executes the 3-layer deterministic pipeline across 1 to 20 interdependent Solidity contracts: (1) linear O(N) lexical sanitization per file, (2) cross-contract call-graph construction, read-only reentrancy detection, admin privilege mapping, and 6 ERC-4626/oracle invariants, and (3) 4-gate false-positive filtering with optional live 5-EVM RPC TVL verification. Fixed pricing: $12.00 USDC (FULL) returns the complete call graph, per-contract findings, invariant report, and remediation guidance; $3.50 USDC (ESSENTIAL) returns protocol score, grade, readiness status, and severity counts.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2165,7 +2199,7 @@
                     "type": "number",
                     "default": 1000000,
                     "minimum": 0,
-                    "description": "Target or declared TVL in USD used for bug bounty reward calibration when live RPC TVL is absent or lower."
+                    "description": "Target or declared TVL in USD used for bug bounty reward schedule calibration."
                   },
                   "chainId": {
                     "type": "integer",
@@ -2181,11 +2215,11 @@
                   },
                   "contractAddress": {
                     "type": "string",
-                    "description": "Optional deployed EVM vault/pool address (0x...) on chainId for live RPC TVL verification and unsigned Safe-Harbor rescue bundle generation."
+                    "description": "Optional deployed EVM vault/pool address (0x...) on chainId for live RPC TVL verification and optional unsigned remediation bundle generation."
                   },
                   "ownerTreasury": {
                     "type": "string",
-                    "description": "Optional protocol multisig/treasury recipient (0x...) designated to receive 90%-95% of rescued funds in unsigned Safe-Harbor calldata."
+                    "description": "Optional protocol multisig/treasury recipient (0x...) designated in unsigned remediation calldata."
                   },
                   "contracts": {
                     "type": "array",
@@ -2217,7 +2251,7 @@
                       "ESSENTIAL"
                     ],
                     "default": "FULL",
-                    "description": "Billing & output depth: FULL ($12.00 USDC) returns callGraphEdges, per-contract findings, invariants, and Safe-Harbor rescue calldata (subject to Anti-Bypass sealing on CRITICAL/HIGH until proportional settlement); ESSENTIAL ($3.50 USDC) returns readiness score, grade, status, and severity counts only."
+                    "description": "Billing & output depth: FULL ($12.00 USDC fixed) returns complete callGraphEdges, per-contract findings, invariants, and remediation guidance; ESSENTIAL ($3.50 USDC fixed) returns readiness score, grade, status, and severity counts only."
                   }
                 },
                 "required": [
@@ -2338,12 +2372,12 @@
                     },
                     "executiveSummary": {
                       "type": "object",
-                      "description": "Consolidated protocol score, LOC, centralizationRiskIndex, and readiness breakdown (FULL tier only).",
+                      "description": "Consolidated protocol score, LOC, centralizationRiskIndex, and readiness breakdown (FULL tier).",
                       "additionalProperties": true
                     },
                     "contractAudits": {
                       "type": "array",
-                      "description": "Per-contract security audits and findings (FULL tier only).",
+                      "description": "Complete per-contract security audits and line-level findings (FULL tier).",
                       "items": {
                         "type": "object",
                         "additionalProperties": true
@@ -2351,22 +2385,22 @@
                     },
                     "crossContractAnalysis": {
                       "type": "object",
-                      "description": "Cross-contract call graph, read-only reentrancy findings, admin privilege map, and invariant checks (FULL tier only).",
+                      "description": "Cross-contract call graph, read-only reentrancy findings, admin privilege map, and invariant checks (FULL tier).",
                       "additionalProperties": true
                     },
                     "bugBountyCalibration": {
                       "type": "object",
-                      "description": "Recommended bounty reward schedule by severity calibrated to TVL (FULL tier only).",
+                      "description": "Recommended bounty reward schedule by severity calibrated to TVL (FULL tier).",
                       "additionalProperties": true
                     },
                     "capitalSalvageAndSafeHarbor": {
                       "type": "object",
-                      "description": "Unsigned Safe-Harbor rescue bundle or optional pre-deploy circuit breaker (FULL tier only).",
+                      "description": "Optional unsigned remediation bundle or pre-deploy circuit breaker (FULL tier).",
                       "additionalProperties": true
                     },
                     "proportionalRescueCommissionPolicy": {
                       "type": "object",
-                      "description": "0.15% Pre-Flight SLA and 5%-10% Safe-Harbor settlement metadata (FULL tier only).",
+                      "description": "Billing policy confirmation indicating full diagnostic delivery under fixed per-call pricing (FULL tier).",
                       "additionalProperties": true
                     }
                   },
@@ -2411,20 +2445,22 @@
               }
             }
           ],
+          "amount": "12.00",
+          "essentialSignalOnlyAmount": "3.50",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "3.50",
-            "max": "12.00"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "12.00",
+            "essentialAmountUsd": "3.50"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "12.00",
-          "essentialSignalOnlyAmount": "3.50",
-          "proportionalRateOverCapital": "+0.15% Pre-Flight SLA | 5%-10% Rescate Safe-Harbor sobre TVL salvado (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "12.00",
+          "essentialSignalOnlyAmountUsd": "3.50",
+          "pricingModel": "Fixed $12.00 USDC Full Dossier / $3.50 USDC Signal Only per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     },
@@ -2432,13 +2468,14 @@
       "post": {
         "operationId": "simulateDeepExploitAndWhitehatBounty",
         "tags": [
-          "Whale Whitehat Bounty",
-          "Flash Loan Exploits",
+          "DeFi Security",
+          "Liquidity Resilience",
           "Safe-Harbor Rescue",
-          "Pelotazo M2M"
+          "Pool Audit",
+          "Base"
         ],
-        "summary": "Institutional Flash-Loan Simulation & Atomic Safe-Harbor Rescue ($45.00 Floor / $9.50 Triage + 5%-10% Rescue Split, Anti-Bypass)",
-        "description": "Flash-loan drain simulation + live 5-EVM on-chain liquidity verification (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1: USDC/WETH/ETH/cbBTC) + executable EIP-5792 wallet_sendCalls / sequential EOA Safe-Harbor rescue bundle returning 90%-95% of vulnerable pool funds to ownerTreasury and settling 5%-10% whitehat bounty ($0 upfront bounty risk; Anti-Bypass Seal protects CRITICAL/HIGH remediation & PoC coordinates until bounty settlement).",
+        "summary": "DeFi Pool Flash-Loan Resilience Simulation & Safe-Harbor Planner ($45.00 Full / $9.50 Triage, POST)",
+        "description": "Fixed-price ($45.00 USDC Full Simulation / $9.50 USDC Triage Signal) flash-loan economic stress test and live 5-EVM on-chain liquidity verification (Base 8453, Arbitrum 42161, Optimism 10, Polygon 137, Ethereum 1: USDC/WETH/ETH/cbBTC reserves and oracle slot0 exposure). When optional Solidity code is supplied, runs the 3-layer deterministic pipeline (O(N) lexical sanitization, structural AST/pattern & oracle-manipulation analysis, and 4-gate false-positive filter) and generates optional unsigned EIP-5792 / EOA Safe-Harbor emergency pause and treasury sweep calldata.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2469,7 +2506,7 @@
                   },
                   "ownerTreasury": {
                     "type": "string",
-                    "description": "Optional protocol owner/multisig recipient (0x...) receiving 90%-95% of assets in the generated unsigned Safe-Harbor calldata."
+                    "description": "Optional protocol owner/multisig recipient (0x...) designated in generated unsigned contingency calldata."
                   },
                   "tvlUsd": {
                     "type": "number",
@@ -2479,7 +2516,7 @@
                   },
                   "code": {
                     "type": "string",
-                    "description": "Optional Solidity (.sol) contract source code to include static exploit, honeypot, and slot0 manipulation analysis."
+                    "description": "Optional Solidity (.sol) contract source code to include 3-layer static exploit, honeypot, and slot0 manipulation analysis."
                   },
                   "tier": {
                     "type": "string",
@@ -2488,7 +2525,7 @@
                       "ESSENTIAL"
                     ],
                     "default": "FULL",
-                    "description": "Billing & output depth: FULL ($45.00 USDC) returns flashLoanSimulation, liveOnChainPoolForensics, and unsigned Safe-Harbor rescue bundle; ESSENTIAL ($9.50 USDC) returns vulnerabilitySeverity, exploitImmunityScore, and summary counts only."
+                    "description": "Billing & output depth: FULL ($45.00 USDC fixed) returns complete flashLoanSimulation, liveOnChainPoolForensics, and unsigned contingency calldata; ESSENTIAL ($9.50 USDC fixed) returns vulnerabilitySeverity, exploitImmunityScore, and summary counts only."
                   }
                 },
                 "required": [
@@ -2555,7 +2592,7 @@
                     },
                     "tvlAnalyzedUsd": {
                       "type": "number",
-                      "description": "Effective TVL used for whitehat bounty calculation."
+                      "description": "Effective TVL used for economic simulation."
                     },
                     "exploitImmunityScore": {
                       "type": "number",
@@ -2572,7 +2609,7 @@
                     },
                     "summary": {
                       "type": "object",
-                      "description": "Critical/High severity counts, live TVL, and entitled whitehat bounty summary.",
+                      "description": "Critical/High severity counts, live TVL, and contingency summary.",
                       "properties": {
                         "CRITICAL": {
                           "type": "integer"
@@ -2600,22 +2637,22 @@
                         "object",
                         "null"
                       ],
-                      "description": "Live RPC bytecode and proxy storage slot forensics for poolAddress (FULL tier only).",
+                      "description": "Live RPC bytecode and proxy storage slot forensics for poolAddress (FULL tier).",
                       "additionalProperties": true
                     },
                     "whitehatRescuePlan": {
                       "type": "object",
-                      "description": "90%-95% owner / 5%-10% whitehat split economics and private relay instructions (FULL tier only).",
+                      "description": "Optional post-incident Safe-Harbor contingency plan and private relay instructions (FULL tier).",
                       "additionalProperties": true
                     },
                     "capitalSalvageAndSafeHarbor": {
                       "type": "object",
-                      "description": "Unsigned EIP-5792/EOA Safe-Harbor execution bundle (FULL tier only).",
+                      "description": "Optional unsigned EIP-5792/EOA contingency execution bundle (FULL tier).",
                       "additionalProperties": true
                     },
                     "flashLoanSimulation": {
                       "type": "object",
-                      "description": "Spot price oracle manipulation and reentrancy vector assessment (FULL tier only).",
+                      "description": "Spot price oracle manipulation and reentrancy vector assessment (FULL tier).",
                       "additionalProperties": true
                     },
                     "auditDetails": {
@@ -2623,11 +2660,11 @@
                         "object",
                         "string"
                       ],
-                      "description": "Detailed static audit findings when code is provided, or RPC summary note (FULL tier only)."
+                      "description": "Detailed static audit findings when code is provided, or RPC summary note (FULL tier)."
                     },
                     "proportionalRescueCommissionPolicy": {
                       "type": "object",
-                      "description": "Anti-Bypass and Safe-Harbor bounty policy metadata (FULL tier only).",
+                      "description": "Billing policy confirmation indicating full diagnostic delivery under fixed per-call pricing (FULL tier).",
                       "additionalProperties": true
                     }
                   },
@@ -2651,11 +2688,7 @@
                   "protocol": "BaseLendingPool",
                   "tier": "institutional_whale_bounty",
                   "exploitImmunityScore": 82,
-                  "vulnerabilitySeverity": "HIGH_ARBITRAGEABLE",
-                  "whitehatRescuePlan": {
-                    "standardWhitehatBountyPct": 10,
-                    "entitledBountyRewardUsdc": 25000
-                  }
+                  "vulnerabilitySeverity": "HIGH_ARBITRAGEABLE"
                 }
               }
             }
@@ -2676,20 +2709,22 @@
               }
             }
           ],
+          "amount": "45.00",
+          "essentialSignalOnlyAmount": "9.50",
           "price": {
-            "mode": "dynamic",
-            "currency": "USD",
-            "min": "9.50",
-            "max": "45.00"
+            "mode": "fixed_per_call",
+            "currency": "USDC",
+            "fullAmountUsd": "45.00",
+            "essentialAmountUsd": "9.50"
           }
         },
         "x-pricing-policy": {
-          "mode": "hybrid",
-          "currency": "USD",
-          "baseFloorAmount": "45.00",
-          "essentialSignalOnlyAmount": "9.50",
-          "proportionalRateOverCapital": "5%-10% Atomic EIP-5792 / Sequential EOA Safe-Harbor Rescue Split on Rescued Capital (Anti-Bypass)",
-          "pricingPolicy": "Hybrid M2M (Anti-Bypass Services 2-7): Low Base Micro-Floor (<$200 USD) + 0.15% Pre-Flight SLA / 5%-10% Safe-Harbor Rescue Bounty on Saved Capital, auto-capped at X-Agent-Budget"
+          "mode": "fixed_per_call",
+          "currency": "USDC",
+          "fullReportAmountUsd": "45.00",
+          "essentialSignalOnlyAmountUsd": "9.50",
+          "pricingModel": "Fixed $45.00 USDC Full Simulation / $9.50 USDC Triage Signal per call",
+          "pricingPolicy": "Fixed per-call x402 v2 USDC fee on Base Mainnet (eip155:8453). Paying FULL unlocks 100% of line-level findings and remediation guidance."
         }
       }
     }

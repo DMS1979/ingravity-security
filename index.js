@@ -1,12 +1,12 @@
 /**
  * INGRAVITY SECURITY SDK (ingravity-security) v1.3.6
  * -----------------------------------------------------------------------
- * Autonomous 5-EVM Web3 Security, $0.01 Fast-Ping, Pre-Flight Transaction Firewall,
+ * Autonomous 5-EVM Web3 Security, $0.005 Fast-Ping, Pre-Flight Transaction Firewall,
  * Live EVM RPC Token Honeypot Scanner, <15ms Prepaid M2M Pass, ERC-8021 Attribution &
  * Safe-Harbor Rescue Provider for Coinbase AgentKit, Viem, Ethers v5/v6, ElizaOS,
  * LangChain & MCP on Base (8453), Arbitrum (42161), Optimism (10), Polygon (137), and Ethereum (1).
  *
- * Official x402 v2 Catalog (Swarm v3.15.1):
+ * Official x402 v2 Catalog (Swarm v3.15.2):
  *  - Zero Free Verdict Leaks: 100% deterministic paid x402 v2 endpoints
  *  - Zero-Dependency EIP-3009 Signer + Universal Viem / Ethers / AgentKit Adapter
  *  - Settlement Network: Base Mainnet (eip155:8453)
@@ -443,7 +443,7 @@ class IngravitySecurityActionProvider {
     return [
       {
         name: "ingravity_fast_ping",
-        description: "Ultra-low-cost binary SAFE/DANGER address gate across 5 EVM chains ($0.01 USDC flat via x402). Built for high-frequency bots with strict <=$0.05 auto-pay limits. Returns boolean SAFE/DANGER only (zero forensic details).",
+        description: "Ultra-low-cost binary SAFE/DANGER address gate across 5 EVM chains ($0.005 USDC flat via x402). Built for high-frequency bots with strict <=$0.05 auto-pay limits. Returns boolean SAFE/DANGER only (zero forensic details).",
         schema: {
           type: "object",
           properties: {
@@ -456,7 +456,7 @@ class IngravitySecurityActionProvider {
       },
       {
         name: "ingravity_tx_firewall",
-        description: "Deep pre-sign 5-EVM transaction firewall via x402 ($0.10 USDC floor + 0.15% Pre-Flight / 5%-10% Whitehat Safe-Harbor Rescue, Anti-Bypass). Decodes calldata, inspects live EIP-1967/1167 proxy slots via RPC, and blocks wallet drainers & unlimited approvals before signing.",
+        description: "Deep pre-sign 5-EVM transaction firewall via x402 ($0.10 USDC floor + 0.15% Pre-Flight / 5%-10% Whitehat Safe-Harbor Rescue, Fixed Per-Call). Decodes calldata, inspects live EIP-1967/1167 proxy slots via RPC, and blocks wallet drainers & unlimited approvals before signing.",
         schema: {
           type: "object",
           properties: {
@@ -749,7 +749,7 @@ class IngravitySecurityActionProvider {
     return this._callEndpoint("/api/v1/fast-ping", params);
   }
 
-  // Backwards-compatible alias: routes legacy v1.0 callers directly to paid $0.01 Fast-Ping (zero free leaks)
+  // Backwards-compatible alias: routes legacy v1.0 callers directly to paid $0.005 Fast-Ping (zero free leaks)
   async quickCheck(params = {}) {
     const addr = params.address || params.to || params.tokenAddress;
     if (addr) return this.fastPing({ address: addr, chainId: params.chainId || 8453 });
@@ -825,7 +825,7 @@ class IngravitySecurityActionProvider {
 const fastPingAction = {
   name: "INGRAVITY_FAST_PING",
   similes: ["FAST_ADDRESS_CHECK", "BINARY_DRAINER_CHECK", "PING_CONTRACT_SAFETY"],
-  description: "Ultra-fast $0.01 USDC binary SAFE/DANGER check on any Base/EVM address (0x...) via x402.",
+  description: "Ultra-fast $0.005 USDC binary SAFE/DANGER check on any Base/EVM address (0x...) via x402.",
   validate: async (runtime, message) => /0x[a-fA-F0-9]{40}/.test(message.content?.text || ""),
   handler: async (runtime, message, state, options, callback) => {
     try {
@@ -904,7 +904,7 @@ const txFirewallAction = {
 const ingravityElizaPlugin = {
   name: "ingravity-security",
   version: SDK_VERSION,
-  description: "Autonomous 5-EVM Web3 Security, $0.01 Fast-Ping, Pre-Flight Firewall & Direct 0x Honeypot Scanner (settled on Base Mainnet via x402 v2)",
+  description: "Autonomous 5-EVM Web3 Security, $0.005 Fast-Ping, Pre-Flight Firewall & Direct 0x Honeypot Scanner (settled on Base Mainnet via x402 v2)",
   actions: [fastPingAction, scanTokenAction, txFirewallAction],
   evaluators: [],
   providers: []
