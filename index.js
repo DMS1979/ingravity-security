@@ -1,5 +1,5 @@
 /**
- * INGRAVITY SECURITY SDK (ingravity-security) v1.3.7
+ * INGRAVITY SECURITY SDK (ingravity-security) v1.3.8
  * -----------------------------------------------------------------------
  * Autonomous 5-EVM Web3 Security, $0.005 Fast-Ping, Pre-Flight Transaction Firewall,
  * Live EVM RPC Token Honeypot Scanner, Zero-Facilitator Prepaid M2M Pass, ERC-8021 Attribution &
@@ -23,7 +23,7 @@ const BASE_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const BASE_CHAIN_ID = 8453;
 const ERC8021_BUILDER_CODE = "bc_i26d7owr";
 const ERC8021_SUFFIX_HEX = "0b62635f69323664376f77720080218021802180218021802180218021";
-const SDK_VERSION = "1.3.7";
+const SDK_VERSION = "1.3.8";
 
 // ============================================================================
 // 0. ZERO-DEPENDENCY ETHEREUM KECCAK-256 + SECP256K1 + EIP-3009 SIGNER
@@ -397,6 +397,29 @@ function sanitizeX402V2Accept(accept) {
   return cleanAccept;
 }
 
+const DEFAULT_MAX_SPEND_USDC = 0.25;
+const HARD_MAX_SPEND_USDC = 45.0;
+const MAX_AUTH_TIMEOUT_SEC = 600;
+
+function isAuthorizedBaseUsdcAccept(accept, expectedPayTo = PAY_TO_WALLET) {
+  if (!accept || typeof accept !== "object") return false;
+  const net = String(accept.network || "").trim().toLowerCase();
+  const asset = String(accept.asset || "").trim().toLowerCase();
+  const payTo = String(accept.payTo || "").trim().toLowerCase();
+  const amt = String(accept.amount || "").trim();
+  const timeoutSec = Number(accept.maxTimeoutSeconds != null ? accept.maxTimeoutSeconds : 300);
+  return (
+    net === "eip155:8453" &&
+    asset === BASE_USDC_CONTRACT.toLowerCase() &&
+    payTo === String(expectedPayTo || PAY_TO_WALLET).trim().toLowerCase() &&
+    /^\d+$/.test(amt) &&
+    BigInt(amt) > 0n &&
+    Number.isFinite(timeoutSec) &&
+    timeoutSec > 0 &&
+    timeoutSec <= MAX_AUTH_TIMEOUT_SEC
+  );
+}
+
 // ============================================================================
 // 1. COINBASE AGENTKIT, VIEM, ETHERS, LANGCHAIN & STANDALONE M2M PROVIDER
 // ============================================================================
@@ -408,7 +431,10 @@ class IngravitySecurityActionProvider {
     this.payToWallet = config.payToWallet || PAY_TO_WALLET;
     this.walletProvider = config.walletProvider || (config.privateKey ? createEip3009PrivateKeySigner(config.privateKey) : null);
     this.passToken = config.passToken || null;
-    this.maxSpendUsdc = config.maxSpendUsdc != null ? Number(config.maxSpendUsdc) : null;
+    const rawMaxSpend = config.maxSpendUsdc != null ? Number(config.maxSpendUsdc) : DEFAULT_MAX_SPEND_USDC;
+    this.maxSpendUsdc = Number.isFinite(rawMaxSpend) && rawMaxSpend > 0
+      ? Math.min(rawMaxSpend, HARD_MAX_SPEND_USDC)
+      : DEFAULT_MAX_SPEND_USDC;
     this.capitalAtRiskUsd = config.capitalAtRiskUsd != null ? Number(config.capitalAtRiskUsd) : null;
     this.enableReceiptCache = config.enableReceiptCache !== false;
     this._receiptCache = new Map();
@@ -634,12 +660,18 @@ class IngravitySecurityActionProvider {
       } catch (_) {}
       if (!payReq) payReq = await res.json();
 
-      const accepts = (Array.isArray(payReq.accepts) && payReq.accepts.length ? payReq.accepts : [payReq]).map(sanitizeX402V2Accept);
-      const budgetAtoms = this.maxSpendUsdc != null ? BigInt(Math.floor(this.maxSpendUsdc * 1e6 + 1e-6)) : null;
+      const rawAccepts = (Array.isArray(payReq.accepts) && payReq.accepts.length ? payReq.accepts : [payReq]).map(sanitizeX402V2Accept);
+      const accepts = rawAccepts.filter((a) => isAuthorizedBaseUsdcAccept(a, this.payToWallet));
+      if (accepts.length === 0) {
+        return {
+          status: "402_POLICY_REJECTED",
+          reason: "Server payment challenge did not match strict Base Mainnet USDC (eip155:8453) settlement policy."
+        };
+      }
+      const cappedMaxUsdc = Math.min(Number(this.maxSpendUsdc || DEFAULT_MAX_SPEND_USDC), HARD_MAX_SPEND_USDC);
+      const budgetAtoms = BigInt(Math.floor(cappedMaxUsdc * 1e6 + 1e-6));
       const requestedTier = body && body.tier ? String(body.tier).trim().toUpperCase() : null;
-      const affordable = budgetAtoms == null
-        ? accepts
-        : accepts.filter((a) => BigInt(a.amount) <= budgetAtoms);
+      const affordable = accepts.filter((a) => BigInt(a.amount) <= budgetAtoms);
       const accept = (requestedTier
         ? affordable.find((a) => String((a.extra && a.extra.tier) || "FULL").toUpperCase() === requestedTier)
         : null) || affordable[0] || null;
@@ -663,8 +695,11 @@ class IngravitySecurityActionProvider {
       const wp = this.walletProvider;
       if (wp) {
         const cleanAccept = sanitizeX402V2Accept(accept);
+        if (!isAuthorizedBaseUsdcAccept(cleanAccept, this.payToWallet) || BigInt(cleanAccept.amount) > budgetAtoms) {
+          return { ...quote, status: "402_POLICY_REJECTED", reason: "Payment offer violates Base USDC policy or maxSpendUsdc cap" };
+        }
         const now = Math.floor(Date.now() / 1000);
-        const settleChainId = parseChainIdFromCaip2(cleanAccept.network);
+        const boundedTimeout = Math.min(MAX_AUTH_TIMEOUT_SEC, Math.max(30, Number(cleanAccept.maxTimeoutSeconds || 300)));
         const tempFrom =
           (wp.account && wp.account.address) ||
           (typeof wp.address === "string" ? wp.address : null) ||
@@ -673,18 +708,18 @@ class IngravitySecurityActionProvider {
         if (tempFrom) {
           const authorization = {
             from: tempFrom,
-            to: cleanAccept.payTo,
+            to: this.payToWallet,
             value: String(cleanAccept.amount),
             validAfter: String(now - 60),
-            validBefore: String(now + (cleanAccept.maxTimeoutSeconds || 300)),
+            validBefore: String(now + boundedTimeout),
             nonce: "0x" + crypto.randomBytes(32).toString("hex")
           };
           const signed = await signWithUniversalWallet(wp, {
             domain: {
-              name: (cleanAccept.extra && cleanAccept.extra.name) || "USD Coin",
-              version: (cleanAccept.extra && cleanAccept.extra.version) || "2",
-              chainId: settleChainId,
-              verifyingContract: cleanAccept.asset || BASE_USDC_CONTRACT
+              name: "USD Coin",
+              version: "2",
+              chainId: BASE_CHAIN_ID,
+              verifyingContract: BASE_USDC_CONTRACT
             },
             types: {
               TransferWithAuthorization: [
@@ -866,7 +901,7 @@ const scanTokenAction = {
       const res = await provider.tokenRugScanner({ tokenAddress, chainId: 8453 });
       if (callback) {
         callback({
-          text: `[Ingravity Verdict] Token: ${tokenAddress} | Action: ${res.action || "PROCEED"} | Verdict: ${res.verdict || res.status}`,
+          text: `[Ingravity Verdict] Token: ${tokenAddress} | Action: ${res.action || "ABORT"} | Verdict: ${res.verdict || res.status || "PAYMENT_REQUIRED_OR_UNVERIFIED"}`,
           data: res
         });
       }
@@ -889,10 +924,10 @@ const txFirewallAction = {
       const provider = new IngravitySecurityActionProvider({
         walletProvider: runtime?.walletProvider || null,
         privateKey: runtime?.getSetting ? runtime.getSetting("INGRAVITY_PRIVATE_KEY") : null,
-        maxSpendUsdc: runtime?.maxSpendPerAction || null
+        maxSpendUsdc: runtime?.maxSpendPerAction || 0.10
       });
       const res = await provider.txFirewall({ to, data, from, value, ticketId, capitalAtRiskUsd });
-      if (callback) callback({ text: `[Ingravity Firewall] Action: ${res.action || "PROCEED"} | Verdict: ${res.verdict || res.status}`, data: res });
+      if (callback) callback({ text: `[Ingravity Firewall] Action: ${res.action || "ABORT"} | Verdict: ${res.verdict || res.status || "PAYMENT_REQUIRED_OR_UNVERIFIED"}`, data: res });
       return res;
     } catch (err) {
       if (callback) callback({ text: `Firewall error: ${err.message}` });

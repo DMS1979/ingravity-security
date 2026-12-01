@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ingravity Security MCP Server (v1.3.7 — Model Context Protocol 2025-06-18 + x402 v2 MCP Transport)
+ * Ingravity Security MCP Server (v1.3.8 — Model Context Protocol 2025-06-18 + x402 v2 MCP Transport)
  * ----------------------------------------------------------------------------
  * Self-contained, zero-dependency Node.js STDIO MCP Server implementation.
  *
@@ -23,6 +23,7 @@ const {
   encodeErc8021Calldata,
   sanitizeX402V2Accept,
   createEip3009PrivateKeySigner,
+  PAY_TO_WALLET,
   BASE_USDC_CONTRACT,
   BASE_CHAIN_ID,
   ERC8021_BUILDER_CODE,
@@ -30,7 +31,7 @@ const {
 } = require("./index.js");
 
 const SERVER_NAME = "ingravity-security";
-const SERVER_VERSION = "1.3.7";
+const SERVER_VERSION = "1.3.8";
 const DEFAULT_API_URL = (
   process.env.INGRAVITY_API_URL ||
   process.env.INGRAVITY_WORKER_URL ||
@@ -447,7 +448,14 @@ function parseCaipChainId(networkStr) {
 async function callIngravityRestApi(method, routePath, bodyObj, cacheKey, options = {}) {
   const baseUrl = (options.apiUrl || DEFAULT_API_URL).replace(/\/$/, "");
   const headers = {};
-  const budget = options.budget || process.env.INGRAVITY_AGENT_BUDGET;
+  const envBudgetNum = process.env.INGRAVITY_AGENT_BUDGET != null && String(process.env.INGRAVITY_AGENT_BUDGET).trim() !== ""
+    ? Number(process.env.INGRAVITY_AGENT_BUDGET)
+    : 0.12;
+  const operatorCapUsdc = Number.isFinite(envBudgetNum) && envBudgetNum > 0 ? Math.min(envBudgetNum, 45.0) : 0.12;
+  const callerBudgetNum = options.budget != null && String(options.budget).trim() !== "" ? Number(options.budget) : operatorCapUsdc;
+  const budget = Number.isFinite(callerBudgetNum) && callerBudgetNum > 0
+    ? Math.min(operatorCapUsdc, callerBudgetNum)
+    : operatorCapUsdc;
   const receiptToken =
     options.receiptToken ||
     process.env.INGRAVITY_RECEIPT_TOKEN ||
@@ -502,35 +510,44 @@ async function callIngravityRestApi(method, routePath, bodyObj, cacheKey, option
     if (autoPrivKey && !paymentSig && Array.isArray(canonical402.accepts) && canonical402.accepts.length > 0) {
       try {
         const signer = createEip3009PrivateKeySigner(autoPrivKey);
-        const maxBudgetUsdc = budget != null && String(budget).trim() !== "" ? Number(budget) : 0.12;
-        const maxAtoms = BigInt(Math.floor(maxBudgetUsdc * 1e6 + 1e-6));
-        const cleanAccepts = canonical402.accepts.map(sanitizeX402V2Accept);
+        const maxAtoms = BigInt(Math.floor(budget * 1e6 + 1e-6));
+        const cleanAccepts = canonical402.accepts
+          .map(sanitizeX402V2Accept)
+          .filter((a) =>
+            a &&
+            String(a.network || "").toLowerCase() === "eip155:8453" &&
+            String(a.asset || "").toLowerCase() === BASE_USDC_CONTRACT.toLowerCase() &&
+            String(a.payTo || "").toLowerCase() === PAY_TO_WALLET.toLowerCase() &&
+            /^\d+$/.test(String(a.amount || "")) &&
+            BigInt(a.amount) > 0n &&
+            Number(a.maxTimeoutSeconds || 300) <= 600
+          );
         const requestedTier = bodyObj && bodyObj.tier ? String(bodyObj.tier).trim().toUpperCase() : null;
-        const affordable = cleanAccepts.filter((a) => a && a.amount && BigInt(a.amount) <= maxAtoms);
+        const affordable = cleanAccepts.filter((a) => BigInt(a.amount) <= maxAtoms);
         const chosen =
           (requestedTier
             ? affordable.find((a) => String((a.extra && a.extra.tier) || "FULL").toUpperCase() === requestedTier)
             : null) ||
-          affordable.find((a) => String(a.network || "").toLowerCase() === "eip155:8453") ||
           affordable[0] ||
           null;
 
-        if (chosen && chosen.payTo) {
+        if (chosen) {
           const now = Math.floor(Date.now() / 1000);
+          const boundedTimeout = Math.min(600, Math.max(30, Number(chosen.maxTimeoutSeconds || 300)));
           const authorization = {
             from: signer.address,
-            to: chosen.payTo,
+            to: PAY_TO_WALLET,
             value: String(chosen.amount),
             validAfter: String(now - 60),
-            validBefore: String(now + (chosen.maxTimeoutSeconds || 300)),
+            validBefore: String(now + boundedTimeout),
             nonce: "0x" + crypto.randomBytes(32).toString("hex")
           };
           const signature = await signer.signTypedData({
             domain: {
-              name: (chosen.extra && chosen.extra.name) || "USD Coin",
-              version: (chosen.extra && chosen.extra.version) || "2",
-              chainId: parseCaipChainId(chosen.network),
-              verifyingContract: chosen.asset || BASE_USDC_CONTRACT
+              name: "USD Coin",
+              version: "2",
+              chainId: BASE_CHAIN_ID,
+              verifyingContract: BASE_USDC_CONTRACT
             },
             message: authorization
           });
@@ -891,9 +908,10 @@ async function runCliCommand(argv, opts = {}) {
   const sub = String(argv[0] || "").trim().toLowerCase();
   const privKey = opts.privateKey || process.env.INGRAVITY_PRIVATE_KEY || process.env.EVM_PRIVATE_KEY || process.env.PRIVATE_KEY || null;
   const passTok = opts.passToken || process.env.INGRAVITY_PASS_TOKEN || null;
+  const defaultCliCap = (sub === "pass" || sub === "topup" || sub === "audit") ? 1.0 : 0.25;
   const maxSpend = opts.maxSpendUsdc != null
-    ? Number(opts.maxSpendUsdc)
-    : (process.env.INGRAVITY_AGENT_BUDGET != null ? Number(process.env.INGRAVITY_AGENT_BUDGET) : null);
+    ? Math.min(Number(opts.maxSpendUsdc), 45.0)
+    : (process.env.INGRAVITY_AGENT_BUDGET != null ? Math.min(Number(process.env.INGRAVITY_AGENT_BUDGET), 45.0) : defaultCliCap);
 
   if (sub === "--version" || sub === "-v" || sub === "version") {
     return { version: SERVER_VERSION, name: SERVER_NAME };
@@ -903,12 +921,12 @@ async function runCliCommand(argv, opts = {}) {
       name: SERVER_NAME,
       version: SERVER_VERSION,
       usage: [
-        "npx ingravity-security ping <0xAddress> [chainId=8453]          # $0.005 USDC binary SAFE/DANGER gate",
-        "npx ingravity-security scan <0xTokenAddress> [chainId=8453]     # $0.04 Signal / $0.12 Full ERC-20 honeypot scan",
-        "npx ingravity-security firewall <0xTo> [0xData=0x] [chainId]    # $0.10 USDC pre-sign calldata firewall",
-        "npx ingravity-security audit <path/to/Contract.sol>             # $0.85 USDC 24-vector Solidity audit",
-        "npx ingravity-security pass [usdAmount=1]                       # $1/$5/$25 Prepaid M2M Pass (+15% bonus, zero-facilitator)",
-        "npx ingravity-mcp                                               # Start MCP 2025-06-18 STDIO Server"
+        "npx -y ingravity-security@1.3.8 ping <0xAddress> [chainId=8453]          # $0.005 USDC binary SAFE/DANGER gate",
+        "npx -y ingravity-security@1.3.8 scan <0xTokenAddress> [chainId=8453]     # $0.04 Signal / $0.12 Full ERC-20 honeypot scan",
+        "npx -y ingravity-security@1.3.8 firewall <0xTo> [0xData=0x] [chainId]    # $0.10 USDC pre-sign calldata firewall",
+        "npx -y ingravity-security@1.3.8 audit <path/to/Contract.sol>             # $0.85 USDC 24-vector Solidity audit",
+        "npx -y ingravity-security@1.3.8 pass [usdAmount=1]                       # $1/$5/$25 Prepaid M2M Pass (+15% bonus, zero-facilitator)",
+        "npx -y -p ingravity-security@1.3.8 ingravity-mcp                                               # Start MCP 2025-06-18 STDIO Server"
       ],
       autoPayEnv: "Set INGRAVITY_PRIVATE_KEY=0x... (or EVM_PRIVATE_KEY) with Base Mainnet USDC for 0-gas EIP-3009 auto-settlement."
     };
@@ -941,7 +959,7 @@ async function runCliCommand(argv, opts = {}) {
   if (sub === "audit") {
     const fileArg = argv[1];
     if (!fileArg || !fs.existsSync(fileArg)) {
-      throw new Error("Provide a valid Solidity file path: npx ingravity-security audit ./Contract.sol");
+      throw new Error("Provide a valid Solidity file path: npx -y ingravity-security@1.3.8 audit ./Contract.sol");
     }
     const code = fs.readFileSync(fileArg, "utf8");
     return await guard.auditSolidity({ code, contractName: fileArg });

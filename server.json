@@ -3,7 +3,7 @@
   "name": "io.github.DMS1979/ingravity-security",
   "title": "Ingravity Autonomous EVM Security & DeFi Guard ($0.005 x402 v2)",
   "description": "5-EVM 3-in-1 pre-sign firewall ($0.10), $0.005 honeypot gate, MEV & Solidity audit via x402 USDC.",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "websiteUrl": "https://red-shape-1b3b.daviddelmoral79.workers.dev",
   "icons": [
     {
@@ -30,7 +30,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "ingravity-security",
-      "version": "1.3.7",
+      "version": "1.3.8",
       "transport": {
         "type": "stdio"
       }

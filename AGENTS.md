@@ -5,7 +5,7 @@ Machine-to-machine (M2M) pre-swap honeypot detection, transaction firewall, AMM/
 ## Cryptographic Provenance & Zero-Custody Verification
 - Canonical Gateway: https://red-shape-1b3b.daviddelmoral79.workers.dev
 - Open-Source SDK & Verifiable Manifests Repository: https://github.com/DMS1979/ingravity-security
-- Official NPM Package: https://www.npmjs.com/package/ingravity-security (ingravity-security@1.3.7)
+- Official NPM Package: https://www.npmjs.com/package/ingravity-security (ingravity-security@1.3.8)
 - On-Chain Agent Identity: ERC-8004 Agent #1231683 on Base (https://www.8004scan.io/agents/base/1231683)
 - Base Mainnet Treasury (PayTo): 0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f (https://basescan.org/address/0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f#tokentxns)
 - Settlement Asset: Base Mainnet USDC (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913)
@@ -24,8 +24,8 @@ const res = await wrapFetchWithPayment(fetch, client)("https://red-shape-1b3b.da
 ```
 ### Option 2: HTTP GET CLI (`AgentCash` / `npx` MCP STDIO)
 ```bash
-npx agentcash fetch "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/fast-ping?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chainId=8453"
-npx -y -p ingravity-security@1.3.7 ingravity-mcp
+npx -y agentcash@0.3.2 fetch "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/fast-ping?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&chainId=8453"
+npx -y -p ingravity-security@1.3.8 ingravity-mcp
 ```
 ### Option 3: HTTP POST JSON & Unified 3-in-1 Pre-Sign Orchestrator (`/api/v1/tx-firewall` / `/api/v1/pre-sign`)
 ```bash
