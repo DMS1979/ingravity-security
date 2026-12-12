@@ -9,10 +9,12 @@ Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDI
 [![MCP Spec](https://img.shields.io/badge/MCP-2025--06--18-6366F1.svg)](https://modelcontextprotocol.io)
 [![Network](https://img.shields.io/badge/Network-Base%20Mainnet%20(8453)-0052FF.svg)](https://basescan.org)
 [![Settlement](https://img.shields.io/badge/Settlement-x402%20v2%20USDC-10B981.svg)](https://www.x402.org)
+[![Checked by Settled: seller record](https://settled.tools/badge/seller/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f.svg)](https://settled.tools/s/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f)
+[![Checked by Settled: /api/v1/pre-sign](https://settled.tools/badge/11025571.svg)](https://settled.tools/e/11025571)
 
 ---
 
-## Architecture & Key Capabilities (`v1.3.8` · Swarm `v3.15.3`)
+## Architecture & Key Capabilities (`v1.3.8` · Swarm `v3.15.4`)
 
 This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**, **Universal SDK (`index.js`)**, and minimal Node 22 Alpine `Dockerfile`:
 
@@ -117,6 +119,41 @@ docker run -i --rm ingravity-security-mcp:1.3.8
 | `INGRAVITY_PAYMENT_SIGNATURE` | Pre-signed Base64 EIP-3009 x402 v2 `PAYMENT-SIGNATURE` authorization. |
 | `INGRAVITY_TX_HASH` | Optional settled Base USDC transfer hash (`X-TX-HASH`). |
 | `INGRAVITY_RECEIPT_TOKEN` | Optional reusable session receipt token (`X-Ingravity-Receipt-Token`). |
+
+---
+
+## Two Questions Before an Agent Signs: Pair with Settled
+
+An autonomous DeFi agent has to answer two different questions before money moves:
+
+1. **Will this x402 seller deliver what it charges for?** Answered by [Settled](https://settled.tools), an independent x402 index that probes endpoints, buys from them with real USDC and compares the result with each listing.
+2. **Is this transaction safe to sign?** Answered by Ingravity's pre-sign firewall (calldata, Permit2, spender bytecode, swap `tokenOut` honeypot and AMM MEV bounds).
+
+Settled is a neutral record: it does not recommend sellers. Our routes appear there on their own merits; `/api/v1/fast-ping`, `/api/v1/tx-firewall` and `/api/v1/pre-sign` are purchase-verified by Settled's scout (see the live badges above).
+
+```js
+import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
+import { registerExactEvmScheme } from "@x402/evm/exact/client";
+import { privateKeyToAccount } from "viem/accounts";
+import { withSettled } from "settled-x402"; // npm install settled-x402
+
+const client = new x402Client();
+registerExactEvmScheme(client, { signer: privateKeyToAccount(process.env.EVM_PRIVATE_KEY) }); // dedicated low-balance bot key
+
+// Step 1 — Settled checks every x402 seller before the payment is signed (blocks "avoid" verdicts by default).
+const fetchWithPayment = wrapFetchWithPayment(withSettled(fetch), client);
+
+// Step 2 — Ingravity checks the DeFi transaction itself before the agent signs it ($0.10 USDC on Base).
+const res = await fetchWithPayment("https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/pre-sign", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ chainId: 8453, to: swapRouter, data: swapCalldata, value: "0", tokenOut })
+});
+const verdict = await res.json();
+if (verdict.action !== "PROCEED") throw new Error(`Pre-sign blocked: ${verdict.verdict}`);
+```
+
+*`settled-x402` is maintained by Settled and is independent from Ingravity. A clean check from either service is evidence, not a guarantee.*
 
 ---
 
