@@ -3,17 +3,23 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Ingravity Security Swarm v3.13.0 — 5-EVM x402 Pre-Flight Security & Token Honeypot Guard</title>
-<meta name="description" content="Autonomous 5-EVM Web3 Security: $0.01 Fast-Ping, $0.04/$0.12 Direct 0x Token Honeypot Scanner, $0.10 Pre-Flight TX Firewall & EIP-5792 Safe-Harbor Rescue via x402 v2 Base USDC."/>
+<title>Ingravity Security Swarm v3.15.4 — Autonomous 5-EVM Pre-Flight Firewall on Base</title>
+<meta name="description" content="Deterministic 5-EVM Pre-Flight Firewall, Token Honeypot Scanner, MEV Math Guard &amp; 24-Vector Solidity Audits for autonomous AI agents settled per call in Base USDC ($0.005–$45.00) via x402 v2."/>
+<meta property="og:title" content="Ingravity Security Swarm v3.15.4 — Autonomous 5-EVM Pre-Flight Firewall"/>
+<meta property="og:description" content="Purchase-verified Grade A on Settled, 20/20 on BotsRated, merged on ForgeMesh, Glama 1.3.8. Zero custody, fixed per-call Base USDC via x402 v2."/>
+<meta property="og:url" content="https://dms1979.github.io/ingravity-security/"/>
+<link rel="icon" type="image/png" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/favicon.png"/>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ingravity Security Swarm","applicationCategory":"SecurityApplication","operatingSystem":"Cloudflare Edge / 5 EVM Chains (Base, Arbitrum, Optimism, Polygon, Ethereum)","softwareVersion":"3.15.4","url":"https://dms1979.github.io/ingravity-security/","description":"Deterministic 5-EVM pre-flight transaction firewall, Permit2 anti-drainer simulator, token rug scanner, and Solidity auditor for autonomous AI agents settled per call in Base USDC via x402 v2.","offers":{"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":"0.005","highPrice":"45.00"},"sameAs":["https://red-shape-1b3b.daviddelmoral79.workers.dev/","https://github.com/DMS1979/ingravity-security","https://www.npmjs.com/package/ingravity-security","https://settled.tools/s/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f","https://github.com/forgemeshlabs/x402-verified/blob/main/sellers/ingravity-security.json","https://glama.ai/mcp/servers/DMS1979/ingravity-security","https://www.x402scan.com/server/4efe87e4-37b3-4d8e-a761-aad7aa01b5e8"]}</script>
 <style>
-  :root { --bg:#06080f; --card:#0b1120; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#10b981; --mono:"JetBrains Mono",Consolas,monospace; }
+  :root { --bg:#06080f; --card:#0b1120; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#10b981; --amber:#f59e0b; --mono:"JetBrains Mono",Consolas,monospace; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; line-height:1.6; padding:2rem 1.25rem; }
   .wrap { max-width:980px; margin:0 auto; }
   header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border); margin-bottom:2rem; }
   h1 { font-size:2rem; line-height:1.2; margin-bottom:0.75rem; }
-  .pill { display:inline-block; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--blue); }
+  .pill { display:inline-flex; align-items:center; padding:0.25rem 0.65rem; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid var(--border); background:var(--card); color:var(--blue); }
   .pill.green { color:var(--green); border-color:rgba(16,185,129,0.35); }
+  .pill.amber { color:var(--amber); border-color:rgba(245,158,11,0.35); }
   .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.25rem 1.4rem; margin:1.25rem 0; }
   table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:0.5rem; }
   th, td { text-align:left; padding:0.65rem 0.5rem; border-bottom:1px solid var(--border); }
@@ -23,9 +29,10 @@
   pre { padding:0.9rem 1rem; overflow-x:auto; color:#e2e8f0; margin-top:0.6rem; }
   a { color:var(--blue); text-decoration:none; }
   a:hover { text-decoration:underline; }
-  .btn-row { display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem; }
-  .btn { display:inline-block; padding:0.55rem 0.95rem; border-radius:8px; font-weight:600; font-size:0.88rem; border:1px solid var(--border); background:#111a2e; color:#fff; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1.1rem; align-items:center; }
+  .btn { display:inline-block; padding:0.55rem 0.95rem; border-radius:8px; font-weight:600; font-size:0.86rem; border:1px solid var(--border); background:#111a2e; color:#fff; }
   .btn.primary { background:#0052ff; border-color:#0052ff; }
+  .badge-strip { display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center; margin-top:0.85rem; }
 </style>
 </head>
 <body>
@@ -33,22 +40,31 @@
   <header>
     <div>
       <strong style="font-size:1.15rem;">INGRAVITY SECURITY SWARM</strong>
-      <div style="color:var(--muted); font-size:0.82rem;">Verified Open-Source Portal · Swarm v3.13.0 · SDK v1.3.0</div>
+      <div style="color:var(--muted); font-size:0.82rem;">Verified Open-Source Portal · Swarm v3.15.4 · SDK/Glama v1.3.8 · MCP Registry 1.3.9</div>
     </div>
-    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
       <span class="pill green">Base Mainnet (eip155:8453)</span>
       <span class="pill">x402 v2 USDC</span>
-      <span class="pill">ERC-8004 #10252</span>
+      <span class="pill amber">ERC-8004 #1231683</span>
     </div>
   </header>
 
-  <h1>Autonomous M2M Pre-Flight Security, Direct 0x Honeypot Forensics &amp; Safe-Harbor Rescue</h1>
-  <p style="color:var(--muted);">Deterministic EVM security layer across Base (8453), Arbitrum (42161), Optimism (10), Polygon (137), and Ethereum (1). Programmatically settled per call in Base USDC with zero custody and zero free verdict leakage.</p>
+  <h1>The Deterministic 5-EVM Security Firewall for Autonomous AI Agents</h1>
+  <p style="color:var(--muted);">Pre-sign transaction simulation, Permit2 anti-drainer detection, live RPC token honeypot forensics, BigInt AMM math guards, and 24-vector Solidity audits across Base (8453), Arbitrum (42161), Optimism (10), Polygon (137), and Ethereum (1). Fixed per-call Base USDC settlement via x402 v2 with zero custody and zero API keys.</p>
+
+  <div class="badge-strip">
+    <a href="https://settled.tools/s/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f" target="_blank" rel="noopener"><img src="https://settled.tools/badge/seller/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f.svg" alt="Checked by Settled" height="22" style="border-radius:4px;"/></a>
+    <a class="pill green" href="https://github.com/forgemeshlabs/x402-verified/blob/main/sellers/ingravity-security.json" target="_blank" rel="noopener">ForgeMesh x402-Verified ↗</a>
+    <a class="pill amber" href="https://botsrated.com" target="_blank" rel="noopener">BotsRated 20/20 · 81ms ↗</a>
+    <a class="pill" href="https://glama.ai/mcp/servers/DMS1979/ingravity-security" target="_blank" rel="noopener">Glama 1.3.8 ↗</a>
+    <a class="pill green" href="https://clawhub.ai" target="_blank" rel="noopener">ClawHub 3/3 CLEAN ↗</a>
+  </div>
 
   <div class="btn-row">
     <a class="btn primary" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/" target="_blank" rel="noopener">Live Edge Gateway ↗</a>
-    <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/rescue" target="_blank" rel="noopener">1-Click Safe-Harbor Terminal ↗</a>
-    <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/agents.md" target="_blank" rel="noopener">/agents.md ↗</a>
+    <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/llms.txt" target="_blank" rel="noopener">/llms.txt ↗</a>
+    <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/.well-known/agent-card.json" target="_blank" rel="noopener">A2A Agent Card ↗</a>
+    <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/mcp" target="_blank" rel="noopener">MCP (/mcp) ↗</a>
     <a class="btn" href="https://red-shape-1b3b.daviddelmoral79.workers.dev/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1 ↗</a>
     <a class="btn" href="https://github.com/DMS1979/ingravity-security" target="_blank" rel="noopener">GitHub Repo ↗</a>
   </div>
@@ -56,37 +72,39 @@
   <div class="card">
     <h2 style="font-size:1.1rem; margin-bottom:0.4rem;">Cryptographic Provenance &amp; Zero-Custody Verification</h2>
     <p style="color:var(--muted); font-size:0.9rem;">
-      <strong>On-Chain Identity:</strong> <a href="https://www.8004scan.io/agents/base/10252" target="_blank" rel="noopener">ERC-8004 Agent #10252</a> ·
+      <strong>On-Chain Identity:</strong> <a href="https://www.8004scan.io/agents/base/1231683" target="_blank" rel="noopener">ERC-8004 Agent #1231683 (Base)</a> ·
       <strong>Treasury (PayTo):</strong> <a href="https://basescan.org/address/0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f#tokentxns" target="_blank" rel="noopener"><code>0xAA99e12320a3db0116ef56D2e19F70f6796Bad0f</code></a> ·
-      <strong>Builder Code:</strong> <code>bc_i26d7owr</code><br/>
-      Every x402 v2 payment or Safe-Harbor settlement uses strict USDC EIP-3009 <code>transferWithAuthorization</code> or ERC-20 <code>transfer</code>. Ingravity <strong>NEVER</strong> asks for <code>ERC-20 approve()</code> to itself.
+      <strong>Builder Code:</strong> <code>bc_i26d7owr</code> ·
+      <strong>Directory:</strong> <a href="https://www.x402scan.com/server/4efe87e4-37b3-4d8e-a761-aad7aa01b5e8" target="_blank" rel="noopener">x402scan ↗</a><br/>
+      Every x402 v2 payment uses strict Base USDC EIP-3009 <code>transferWithAuthorization</code>. Ingravity <strong>NEVER</strong> requests <code>ERC-20 approve()</code> to itself.
     </p>
   </div>
 
   <div class="card">
-    <h2 style="font-size:1.1rem; margin-bottom:0.4rem;">Production x402 v2 Endpoints (GET &amp; POST)</h2>
+    <h2 style="font-size:1.1rem; margin-bottom:0.4rem;">Production x402 v2 Endpoints (Fixed Per-Call Base USDC)</h2>
     <table>
       <thead>
         <tr><th>Endpoint</th><th>Function</th><th>Full</th><th>Signal</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>GET|POST /api/v1/fast-ping</code></td><td>Instant binary SAFE/DANGER gate</td><td><strong>$0.01</strong></td><td>$0.01</td></tr>
-        <tr><td><code>GET|POST /api/v1/token-rug-scanner</code></td><td>Live 5-EVM RPC token honeypot scanner</td><td><strong>$0.12</strong></td><td>$0.04</td></tr>
-        <tr><td><code>GET|POST /api/v1/defi-math-guard</code></td><td>BigInt AMM slippage &amp; MEV bounds</td><td><strong>$0.10</strong></td><td>$0.04</td></tr>
-        <tr><td><code>GET|POST /api/v1/tx-firewall</code></td><td>Pre-sign calldata drainer firewall &amp; revoke</td><td><strong>$0.10</strong></td><td>$0.10</td></tr>
-        <tr><td><code>POST /api/v1/audit-solidity</code></td><td>24-vector deterministic Solidity audit</td><td><strong>$0.85</strong></td><td>$0.35</td></tr>
-        <tr><td><code>POST /api/v1/protocol-dossier</code></td><td>Multi-contract protocol invariant audit</td><td><strong>$12.00</strong></td><td>$3.50</td></tr>
-        <tr><td><code>POST /api/v1/deep-exploit-bounty</code></td><td>Flash-loan simulation &amp; Safe-Harbor rescue</td><td><strong>$45.00</strong></td><td>$9.50</td></tr>
+        <tr><td><code>GET|POST /api/v1/fast-ping</code></td><td>Instant binary SAFE/DANGER gate (Settled Grade A)</td><td><strong>$0.005</strong></td><td>$0.005</td></tr>
+        <tr><td><code>POST /api/v1/pre-sign</code></td><td>3-in-1 Pre-Sign EVM Firewall: Calldata + Token + MEV (Settled Grade A)</td><td><strong>$0.10</strong></td><td>$0.10</td></tr>
+        <tr><td><code>GET|POST /api/v1/token-rug-scanner</code></td><td>Live 5-EVM RPC token honeypot &amp; proxy scanner (Settled Grade A)</td><td><strong>$0.12</strong></td><td>$0.04</td></tr>
+        <tr><td><code>GET|POST /api/v1/defi-math-guard</code></td><td>Deterministic 18-decimal BigInt AMM slippage &amp; MEV bounds</td><td><strong>$0.10</strong></td><td>$0.04</td></tr>
+        <tr><td><code>GET|POST /api/v1/tx-firewall</code></td><td>Pre-sign calldata drainer, Permit2 &amp; EIP-1967 firewall (Settled Grade A)</td><td><strong>$0.10</strong></td><td>$0.10</td></tr>
+        <tr><td><code>POST /api/v1/audit-solidity</code></td><td>24-vector deterministic Solidity audit &amp; remediation report</td><td><strong>$0.85</strong></td><td>$0.35</td></tr>
+        <tr><td><code>POST /api/v1/protocol-dossier</code></td><td>Multi-contract call-graph &amp; ERC-4626 invariant audit</td><td><strong>$12.00</strong></td><td>$3.50</td></tr>
+        <tr><td><code>POST /api/v1/deep-exploit-bounty</code></td><td>Flash-loan liquidity resilience &amp; Safe-Harbor assessment</td><td><strong>$45.00</strong></td><td>$9.50</td></tr>
       </tbody>
     </table>
-    <p style="color:var(--muted); font-size:0.82rem; margin-top:0.6rem;">Services 2–7 enforce +0.15% Pre-Flight SLA / 5%–10% Safe-Harbor Rescue Bounty with Anti-Bypass Seal on critical remediation steps.</p>
+    <p style="color:var(--muted); font-size:0.82rem; margin-top:0.65rem;">High-frequency routers can bypass per-call facilitator settlement using prepaid <code>X-Ingravity-Pass</code> headers (~25 ms edge response + 15% bonus calls).</p>
   </div>
 
   <div class="card">
-    <h2 style="font-size:1.1rem;">Quickstart (AgentCash CLI / MCP / SDK)</h2>
-    <pre>npx agentcash fetch "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/fast-ping?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amp;chainId=8453"
+    <h2 style="font-size:1.1rem;">Quickstart (MCP / SDK / Settled-Verified x402)</h2>
+    <pre>npm install ingravity-security settled-x402
 npx -y --package=ingravity-security ingravity-mcp
-npm install ingravity-security</pre>
+curl -s "https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/fast-ping?address=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&amp;chainId=8453"</pre>
   </div>
 </div>
 </body>
