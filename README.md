@@ -9,8 +9,6 @@ Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDI
 [![MCP Spec](https://img.shields.io/badge/MCP-2025--06--18-6366F1.svg)](https://modelcontextprotocol.io)
 [![Network](https://img.shields.io/badge/Network-Base%20Mainnet%20(8453)-0052FF.svg)](https://basescan.org)
 [![Settlement](https://img.shields.io/badge/Settlement-x402%20v2%20USDC-10B981.svg)](https://www.x402.org)
-[![Checked by Settled: seller record](https://settled.tools/badge/seller/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f.svg)](https://settled.tools/s/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f)
-[![Checked by Settled: /api/v1/pre-sign](https://settled.tools/badge/11025571.svg)](https://settled.tools/e/11025571)
 
 ---
 
@@ -122,41 +120,6 @@ docker run -i --rm ingravity-security-mcp:1.3.8
 
 ---
 
-## Two Questions Before an Agent Signs: Pair with Settled
-
-An autonomous DeFi agent has to answer two different questions before money moves:
-
-1. **Will this x402 seller deliver what it charges for?** Answered by [Settled](https://settled.tools), an independent x402 index that probes endpoints, buys from them with real USDC and compares the result with each listing.
-2. **Is this transaction safe to sign?** Answered by Ingravity's pre-sign firewall (calldata, Permit2, spender bytecode, swap `tokenOut` honeypot and AMM MEV bounds).
-
-Settled is a neutral record: it does not recommend sellers. Our routes appear there on their own merits; `/api/v1/fast-ping`, `/api/v1/tx-firewall` and `/api/v1/pre-sign` are purchase-verified by Settled's scout (see the live badges above).
-
-```js
-import { x402Client, wrapFetchWithPayment } from "@x402/fetch";
-import { registerExactEvmScheme } from "@x402/evm/exact/client";
-import { privateKeyToAccount } from "viem/accounts";
-import { withSettled } from "settled-x402"; // npm install settled-x402
-
-const client = new x402Client();
-registerExactEvmScheme(client, { signer: privateKeyToAccount(process.env.EVM_PRIVATE_KEY) }); // dedicated low-balance bot key
-
-// Step 1 — Settled checks every x402 seller before the payment is signed (blocks "avoid" verdicts by default).
-const fetchWithPayment = wrapFetchWithPayment(withSettled(fetch), client);
-
-// Step 2 — Ingravity checks the DeFi transaction itself before the agent signs it ($0.10 USDC on Base).
-const res = await fetchWithPayment("https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/pre-sign", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ chainId: 8453, to: swapRouter, data: swapCalldata, value: "0", tokenOut })
-});
-const verdict = await res.json();
-if (verdict.action !== "PROCEED") throw new Error(`Pre-sign blocked: ${verdict.verdict}`);
-```
-
-*`settled-x402` is maintained by Settled and is independent from Ingravity. A clean check from either service is evidence, not a guarantee.*
-
----
-
 ## MCP Tools Catalog (9 Tools)
 
 ### Local Deterministic Utilities (No Network Required — $0.00)
@@ -180,37 +143,49 @@ if (verdict.action !== "PROCEED") throw new Error(`Pre-sign blocked: ${verdict.v
 
 ---
 
-## 10-Line Base Pre-Swap Guard (Aerodrome & Uniswap Trading Bots)
+## Base Pre-Swap Guard (Aerodrome & Uniswap Trading Bots)
 
-Block honeypots, hidden tax traps, and malicious approvals **before signing** on Base (`8453`) for `$0.005–$0.04 USDC` using Viem, Ethers, AgentKit, or `{ privateKey }`:
+Block honeypots, hidden tax traps, and malicious approvals **before signing** on Base (`8453`) using a strict **fail-closed** check (`$0.005` Fast-Ping + `$0.10` 3-in-1 Pre-Sign Firewall = `$0.105 USDC` combined across 2 calls; `maxSpendUsdc: 0.10` enforces a **per-call** cap, not a cumulative session cap) via Viem, Ethers, AgentKit, or `{ privateKey }`:
 
 ```javascript
 const { IngravitySecurityActionProvider } = require("ingravity-security");
 
 async function safeSwapOnBase(signerOrKey, tokenOut, router, swapCalldata) {
   const guard = new IngravitySecurityActionProvider(
-    typeof signerOrKey === "string" ? { privateKey: signerOrKey, maxSpendUsdc: 0.05 } : { walletProvider: signerOrKey, maxSpendUsdc: 0.05 }
+    typeof signerOrKey === "string"
+      ? { privateKey: signerOrKey, maxSpendUsdc: 0.10 } // per-call cap ($0.10 covers both $0.005 and $0.10 calls)
+      : { walletProvider: signerOrKey, maxSpendUsdc: 0.10 }
   );
-  const ping = await guard.fastPing({ address: tokenOut, chainId: 8453 }); // $0.005 USDC
-  if (ping.action === "ABORT" || ping.verdict === "DANGER") throw new Error("Blocked drainer/honeypot");
-  const scan = await guard.tokenRugScanner({ tokenAddress: tokenOut, chainId: 8453, tier: "ESSENTIAL" }); // $0.04
-  if (scan.action === "ABORT" || /HIGH_RUG_RISK|CRITICAL_HONEYPOT/.test(scan.verdict)) {
-    throw new Error(`Swap aborted: ${scan.verdict}`);
+  // 1. $0.005 USDC fast gate (fail-closed: requires explicit PROCEED; blocks DANGER & UNKNOWN_UNVERIFIED_RPC)
+  const ping = await guard.fastPing({ address: tokenOut, chainId: 8453 });
+  if (ping.action !== "PROCEED" || ping.verdict !== "SAFE") {
+    throw new Error(`Token gate blocked (${ping.verdict || ping.action || "UNVERIFIED"})`);
   }
-  return { safeToBroadcast: true, router, swapCalldata }; // Aerodrome 0xcF77...4E43 / Uniswap 0x2626...e481
+  // 2. $0.10 USDC 3-in-1 pre-sign firewall (inspects router, swapCalldata, Permit2 & live tokenOut bytecode/honeypot risk)
+  const fw = await guard.txFirewall({ to: router, data: swapCalldata, tokenOut, chainId: 8453 });
+  if (fw.action !== "PROCEED") {
+    throw new Error(`Pre-sign firewall blocked (${fw.verdict || fw.decision || "UNVERIFIED"})`);
+  }
+  return { preflightPassed: true, router, swapCalldata, verdict: fw.verdict, action: fw.action }; // Aerodrome 0xcF77...4E43 / Uniswap 0x2626...e481
 }
 ```
 
-See [examples/base_preswap_aerodrome_uniswap.js](examples/base_preswap_aerodrome_uniswap.js) for a runnable template with optional `txFirewall` calldata verification (`$0.10 USDC`).
+See [examples/base_preswap_aerodrome_uniswap.js](examples/base_preswap_aerodrome_uniswap.js) for a full runnable template.
 
 ---
 
-## Security & Verification
+## Security, Licensing & Data Handling
 
 ```bash
 npm test
 ```
 
 * **Zero Custody:** Never holds private keys on remote servers or requests ERC-20 `approve()`.
+* **Signer Guidance (`walletProvider` vs. Built-In Signer):** The built-in zero-dependency `secp256k1` JavaScript signer (`{ privateKey }` / `INGRAVITY_PRIVATE_KEY`) is intended strictly for **dedicated low-balance bot wallets** with `maxSpendUsdc` / `INGRAVITY_AGENT_BUDGET` caps (JavaScript `BigInt` arithmetic is not constant-time against local side-channel attacks). For production treasuries or institutional agents, pass an audited external `walletProvider` (Viem, Ethers v5/v6, Coinbase AgentKit, or KMS/hardware signer).
+* **Open Client / Proprietary Engine:** This SDK (`index.js`), STDIO MCP server (`mcp.js`), and examples are open-source under the **MIT License**. The remote 5-EVM analysis engine, heuristics, and edge infrastructure hosted on Cloudflare Workers are proprietary.
+* **Data Handling & Operational Telemetry:**
+  * **Transient Analysis Inputs:** Submitted Solidity source code, raw transaction `calldata`, and AMM math inputs are evaluated in memory in the Cloudflare Worker isolate to produce the security verdict; they are **not stored** in D1, KV, or Durable Objects and are **not used to train models**.
+  * **Threat Intelligence Cache (Public On-Chain Addresses Only):** Public EVM contract/token addresses, `chainId`, security verdicts, risk scores, and compact RPC evidence (`<= 1 KB`) are cached in Cloudflare D1 (`ingravity-threat-ledger`) and short-lived KV to accelerate repeat checks.
+  * **Settlement & Edge Observability:** On-chain payment hashes, payer addresses, settled amounts, and prepaid pass balances are recorded in Durable Objects for anti-replay protection and credit accounting. Aggregate edge metrics (`INGRAVITY_ANALYTICS`: pathname, method, country, truncated User-Agent, status, latency) plus Cloudflare Workers Logs (`head_sampling_rate = 0.1`) and Workers Traces (`head_sampling_rate = 0.1`), subject to Cloudflare's ephemeral platform retention, are used strictly for uptime and performance monitoring.
 * **Base Builder Code:** `bc_i26d7owr` (ERC-8021).
-* **License:** MIT
+* **License:** MIT (client SDK & MCP server)
