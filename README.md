@@ -12,7 +12,7 @@ Self-contained, zero-dependency **Model Context Protocol (`MCP 2025-06-18`) STDI
 
 ---
 
-## Architecture & Key Capabilities (`v1.3.8` · Swarm `v3.15.4`)
+## Architecture & Key Capabilities (`v1.3.8` · Swarm `v3.15.5`)
 
 This repository contains the complete, runnable **STDIO MCP Server (`mcp.js`)**, **Universal SDK (`index.js`)**, and minimal Node 22 Alpine `Dockerfile`:
 

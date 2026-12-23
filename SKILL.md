@@ -1,7 +1,7 @@
 ---
 name: ingravity-security
 description: Autonomous 5-EVM pre-sign transaction firewall, ERC-20 honeypot scanner, AMM MEV math guard, 24-vector Solidity auditor, and Safe-Harbor rescue API ($0.005-$45.00 USDC via x402 v2 on Base Mainnet eip155:8453, plus zero-facilitator Prepaid M2M Credit Passes).
-version: 3.15.4
+version: 3.15.5
 homepage: https://red-shape-1b3b.daviddelmoral79.workers.dev
 permissions:
   - network:https://red-shape-1b3b.daviddelmoral79.workers.dev
@@ -15,9 +15,9 @@ metadata:
     primaryEnv: INGRAVITY_PRIVATE_KEY
 ---
 
-# Ingravity Security Skill (v3.15.4)
+# Ingravity Security Skill (v3.15.5)
 
-Use this skill whenever an autonomous agent, trading bot, wallet, or developer needs to verify a token, spender, transaction calldata, AMM swap slippage, or Solidity contract across Base (`8453`), Arbitrum (`42161`), Optimism (`10`), Polygon (`137`), or Ethereum (`1`).
+Use this skill whenever an autonomous agent, trading bot, wallet, or developer needs to verify a token, spender, transaction calldata, AMM swap slippage, or Solidity contract across Base (`8453`), Arbitrum (`42161`), Optimism (`10`), Polygon (`137`), or Ethereum (`1`). Unsupported explicit `chainId` values are rejected fail-closed with HTTP `400 UNSUPPORTED_CHAIN_ID` before any payment challenge.
 
 ## Security Notice (Dedicated Low-Balance Bot Wallet Only)
 - Never pass a primary wallet key directly on a shell command line (which can persist in shell history).
@@ -43,7 +43,3 @@ npx -y -p ingravity-security@1.3.8 ingravity-mcp
 - `POST https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/protocol-dossier` — **$3.50 Signal / $12.00 Full USDC** multi-contract protocol & ERC-4626 invariant dossier.
 - `POST https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/deep-exploit-bounty` — **$9.50 Signal / $45.00 Full USDC** pool liquidity & Safe-Harbor assessment.
 - `GET|POST https://red-shape-1b3b.daviddelmoral79.workers.dev/api/v1/pass/topup` — **$1.00 / $5.00 / $25.00 USDC** Prepaid M2M Credit Pass (+15% bonus calls, zero-facilitator `X-Ingravity-Pass`).
-
-## Pairing with Settled (seller delivery vs. transaction safety)
-- Settled (`https://settled.tools`, npm `settled-x402`) answers *"will this x402 seller deliver?"*; Ingravity answers *"is this transaction safe to sign?"*. Use both: wrap the payment fetch with `withSettled(fetch)` before `wrapFetchWithPayment`, then call `/api/v1/pre-sign` and only sign when `action` is `PROCEED`.
-- Settled is a neutral index and does not endorse sellers; `/api/v1/fast-ping`, `/api/v1/tx-firewall` and `/api/v1/pre-sign` are purchase-verified there (seller record: `https://settled.tools/s/0xaa99e12320a3db0116ef56d2e19f70f6796bad0f`).
